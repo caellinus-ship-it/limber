@@ -2,6 +2,9 @@ package dev.limber.core.body
 
 enum class Side { LEFT, RIGHT, CENTER }
 
+/** The two views of the body the muscle map shows. */
+enum class BodyView { FRONT, BACK }
+
 /** What a person marks on the map each morning. */
 enum class Mark { TIGHT, SORE, PAIN }
 
