@@ -36,7 +36,8 @@ data class Stretch(
     val kind: StretchKind,
     val seconds: Int,
     val sides: Sides,
-    val equipment: Set<Equipment>,
+    /** Every group must be satisfied by owning any one item in it (a strap, a long band or a towel). */
+    val equipment: List<Set<Equipment>>,
     val props: List<Prop>,
     val keyframes: List<Keyframe>,
 ) {
@@ -44,6 +45,8 @@ data class Stretch(
 
     /** The still picture: the last keyframe (the hold position, or the end of the movement). */
     val keyPose: Pose get() = keyframes.last().pose
+
+    fun canDoWith(owned: Set<Equipment>): Boolean = equipment.all { group -> group.any { it in owned } }
 }
 
 class StretchBuilder internal constructor(private val id: String, private val name: String) {
@@ -53,7 +56,7 @@ class StretchBuilder internal constructor(private val id: String, private val na
     private var kind = StretchKind.HOLD
     private var seconds = 30
     private var sides = Sides.NONE
-    private val equipment = mutableSetOf<Equipment>()
+    private val equipment = mutableListOf<Set<Equipment>>()
     private val props = mutableListOf<Prop>()
     private val keyframes = mutableListOf<Keyframe>()
 
@@ -90,8 +93,14 @@ class StretchBuilder internal constructor(private val id: String, private val na
         sides = Sides.BOTH
     }
 
+    /** Each item is required. */
     fun needs(vararg items: Equipment) {
-        equipment += items
+        items.forEach { equipment += setOf(it) }
+    }
+
+    /** Any one of these will do. */
+    fun needsOneOf(vararg items: Equipment) {
+        equipment += items.toSet()
     }
 
     fun prop(kind: PropKind, at: Joint, to: Joint? = null) {
@@ -102,7 +111,7 @@ class StretchBuilder internal constructor(private val id: String, private val na
         keyframes += Keyframe(pose, holdMs, moveMs)
     }
 
-    internal fun build() = Stretch(id, name, cue, targets.toSet(), (targets + avoid).toSet(), kind, seconds, sides, equipment.toSet(), props.toList(), keyframes.toList())
+    internal fun build() = Stretch(id, name, cue, targets.toSet(), (targets + avoid).toSet(), kind, seconds, sides, equipment.toList(), props.toList(), keyframes.toList())
 }
 
 fun stretch(id: String, name: String, block: StretchBuilder.() -> Unit): Stretch = StretchBuilder(id, name).apply(block).build()

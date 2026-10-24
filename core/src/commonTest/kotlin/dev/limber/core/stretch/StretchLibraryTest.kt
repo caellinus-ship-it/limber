@@ -1,12 +1,14 @@
 package dev.limber.core.stretch
 
 import dev.limber.core.body.BodyAreas
+import dev.limber.core.body.Region
 import dev.limber.core.copy.Jargon
 import dev.limber.core.figure.LimbSide
 import dev.limber.core.figure.Rig
 import dev.limber.core.figure.View
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class StretchLibraryTest {
@@ -56,7 +58,7 @@ class StretchLibraryTest {
             PropKind.BAND to setOf(Equipment.LOOP_BAND, Equipment.LONG_BAND, Equipment.STRAP, Equipment.TOWEL),
             PropKind.ROLLER to setOf(Equipment.FOAM_ROLLER),
             PropKind.BALL to setOf(Equipment.MASSAGE_BALL),
-            PropKind.WALL to setOf(Equipment.WALL),
+            PropKind.WALL to setOf(Equipment.WALL, Equipment.COUCH),
             PropKind.DOOR_FRAME to setOf(Equipment.DOORWAY),
             PropKind.STEP to setOf(Equipment.STEP, Equipment.CHAIR, Equipment.COUCH, Equipment.BED),
             PropKind.CHAIR to setOf(Equipment.CHAIR, Equipment.COUCH, Equipment.BED),
@@ -64,7 +66,7 @@ class StretchLibraryTest {
         for (s in all) {
             for (p in s.props) {
                 val accepted = needs[p.kind] ?: continue
-                assertTrue(s.equipment.any { it in accepted }, "${s.id}: ${p.kind} prop without matching equipment")
+                assertTrue(s.equipment.flatten().any { it in accepted }, "${s.id}: ${p.kind} prop without matching equipment")
             }
         }
     }
@@ -90,5 +92,21 @@ class StretchLibraryTest {
     @Test
     fun byIdFindsStretches() {
         assertEquals(all.first(), StretchLibrary.byId(all.first().id))
+    }
+
+    @Test
+    fun everyRegionHasAStretch() {
+        val covered = all.flatMap { it.targets }.mapNotNull { BodyAreas.byId(it)?.region }.toSet()
+        val missing = Region.entries.filter { it !in covered }
+        assertTrue(missing.isEmpty(), "no stretch for: $missing")
+    }
+
+    @Test
+    fun equipmentAlternativesAreAnyOf() {
+        val band = StretchLibrary.byId("band_hamstring")!!
+        assertTrue(band.canDoWith(setOf(Equipment.TOWEL)))
+        assertTrue(band.canDoWith(setOf(Equipment.STRAP, Equipment.WALL)))
+        assertFalse(band.canDoWith(emptySet()))
+        assertTrue(StretchLibrary.byId("seated_forward_fold")!!.canDoWith(emptySet()))
     }
 }
