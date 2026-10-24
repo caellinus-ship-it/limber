@@ -23,6 +23,8 @@ fi
 ./gradlew \
   -Pcompose.desktop.packaging.checkJdkVendor=false \
   spotlessCheck \
+  :core:allTests \
+  :core:koverVerify \
   :composeApp:desktopTest \
   :composeApp:createDistributable \
   :androidApp:assembleDebug \
