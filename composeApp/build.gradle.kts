@@ -72,6 +72,8 @@ kotlin {
         val desktopTest by getting {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.compose.ui.test)
+                implementation(compose.desktop.currentOs)
             }
         }
         desktopMain.dependencies {

@@ -21,10 +21,17 @@ data class Marks(val byArea: Map<String, Mark> = emptyMap()) {
 
     fun markOf(areaId: String): Mark? = byArea[areaId]
 
-    /** Tight → sore → pain → clear, decided by the first target and applied to all of them. */
-    fun cycle(targets: List<BodyArea>): Marks {
+    /** True when anything is marked pain (the map only animates its pain pulse then). */
+    val hasPain: Boolean get() = byArea.containsValue(Mark.PAIN)
+
+    /**
+     * Tight → sore → pain → clear, decided by the area the user actually [tapped]
+     * and applied to all [targets]. Using another target's mark could clear a pain
+     * mark the user never touched.
+     */
+    fun cycle(targets: List<BodyArea>, tapped: BodyArea = targets.first()): Marks {
         if (targets.isEmpty()) return this
-        val next = when (markOf(targets.first().id)) {
+        val next = when (markOf(tapped.id)) {
             null -> Mark.TIGHT
             Mark.TIGHT -> Mark.SORE
             Mark.SORE -> Mark.PAIN

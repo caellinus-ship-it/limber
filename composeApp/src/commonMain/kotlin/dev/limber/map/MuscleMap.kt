@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.limber.core.body.BodyView
 import dev.limber.core.body.Granularity
@@ -46,19 +48,19 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.exp
 
 private const val BUTTON_ZOOM = 1.6f
-private const val DOUBLE_TAP_ZOOM = 2f
 
 /** Wheel or trackpad scroll → zoom factor; one notch of a mouse wheel is roughly ×1.16. */
 private const val SCROLL_ZOOM_RATE = 0.15f
 
 /**
  * The interactive muscle map: drag to pan, pinch or scroll to zoom at the
- * pointer, double-tap to zoom in, tap to mark. Buttons for zoom, fit, and
+ * pointer, tap to mark. Buttons for zoom, fit, and
  * jumping to the front or back; a label says what a tap marks right now.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MuscleMap(state: MuscleMapState, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current.density
     Box(modifier.clipToBounds()) {
         MuscleMapCanvas(
             scene = state.scene,
@@ -66,7 +68,8 @@ fun MuscleMap(state: MuscleMapState, modifier: Modifier = Modifier) {
             viewport = state.viewport,
             modifier = Modifier
                 .fillMaxSize()
-                .onSizeChanged { state.onResize(it.width.toFloat(), it.height.toFloat()) }
+                .testTag(MUSCLE_MAP_TAG)
+                .onSizeChanged { state.onResize(it.width.toFloat(), it.height.toFloat(), density) }
                 .pointerInput(state) {
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         state.onPan(pan.x, pan.y)
@@ -74,10 +77,9 @@ fun MuscleMap(state: MuscleMapState, modifier: Modifier = Modifier) {
                     }
                 }
                 .pointerInput(state) {
-                    detectTapGestures(
-                        onDoubleTap = { state.onZoom(DOUBLE_TAP_ZOOM, it.toPt()) },
-                        onTap = { state.onTap(it.toPt()) },
-                    )
+                    // No double-tap zoom: it would hold every tap for the double-tap timeout
+                    // and turn quick tight→sore→pain taps into a zoom. Pinch, scroll and + zoom.
+                    detectTapGestures(onTap = { state.onTap(it.toPt()) })
                 }
                 .pointerInput(state) {
                     awaitPointerEventScope {

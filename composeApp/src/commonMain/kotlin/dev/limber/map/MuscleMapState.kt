@@ -28,23 +28,28 @@ class MuscleMapState(val scene: MapScene) {
 
     private var viewWidth = 0f
     private var viewHeight = 0f
+    private var density = 1f
 
     /** True once the user has zoomed or panned, so a window resize stops refitting. */
     private var moved = false
 
     val granularity: Granularity get() = granularityAt(viewport?.relativeZoom ?: 1f)
 
-    fun onResize(width: Float, height: Float) {
+    /** [density] is pixels per dp, so the fit padding is the same physical size on every screen. */
+    fun onResize(width: Float, height: Float, density: Float = 1f) {
         if (width <= 0f || height <= 0f) return
         viewWidth = width
         viewHeight = height
-        if (!moved || viewport == null) viewport = Viewport.fit(scene.bounds, width, height)
+        this.density = density
+        if (!moved || viewport == null) viewport = fitAll()
     }
+
+    private fun fitAll() = Viewport.fit(scene.bounds, viewWidth, viewHeight, padding = FIT_PADDING_DP * density)
 
     fun onTap(screen: Pt) {
         val vp = viewport ?: return
         val area = scene.hitTest(vp.toScene(screen)) ?: return
-        marks = marks.cycle(tapTargets(area, granularity))
+        marks = marks.cycle(tapTargets(area, granularity), tapped = area)
     }
 
     fun onZoom(factor: Float, focus: Pt) {
@@ -63,15 +68,14 @@ class MuscleMapState(val scene: MapScene) {
     /** Back to the whole body. */
     fun fit() {
         moved = false
-        if (viewWidth > 0f) viewport = Viewport.fit(scene.bounds, viewWidth, viewHeight)
+        if (viewWidth > 0f) viewport = fitAll()
     }
 
     /** Fills the view with one side of the body, keeping the fit scale as the zoom reference. */
     fun show(view: BodyView) {
         val target = scene.views.firstOrNull { it.id == view }?.bounds ?: return
         if (viewWidth <= 0f) return
-        val fitAll = Viewport.fit(scene.bounds, viewWidth, viewHeight)
-        viewport = Viewport.fit(target, viewWidth, viewHeight).copy(fitScale = fitAll.fitScale)
+        viewport = Viewport.fit(target, viewWidth, viewHeight, padding = FIT_PADDING_DP * density).copy(fitScale = fitAll().fitScale)
         moved = true
     }
 
@@ -81,6 +85,10 @@ class MuscleMapState(val scene: MapScene) {
 
     fun clearAll() {
         marks = Marks()
+    }
+
+    private companion object {
+        const val FIT_PADDING_DP = 24f
     }
 
     /** The middle of the view, where the zoom buttons zoom. */

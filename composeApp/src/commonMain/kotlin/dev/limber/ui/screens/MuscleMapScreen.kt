@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.limber.core.body.Mark
@@ -162,7 +164,7 @@ private fun MarkedRow(row: MarkRow, colors: LimberColors, onSet: (Mark?) -> Unit
 private fun MarkButton(label: StringResource, color: Color, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(36.dp),
+        modifier = modifier.height(36.dp).semantics { this.selected = selected },
         shape = RoundedCornerShape(8.dp),
         contentPadding = PaddingValues(horizontal = 4.dp),
         colors = if (selected) {

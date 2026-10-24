@@ -47,6 +47,8 @@ import dev.limber.ui.screens.MuscleMapScreen
 import dev.limber.ui.screens.PracticeScreen
 import dev.limber.ui.theme.DarkColorScheme
 import dev.limber.ui.theme.LimberTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import limber.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -78,8 +80,13 @@ fun App(colorScheme: ColorScheme? = null) {
         streak = storage.refreshStreakOnLaunch()
         completedIds = storage.completedCategoryIds()
         credits = Res.readBytes("files/credits.md").decodeToString()
-        mapState = MuscleMapState(MapScene.from(MuscleArt.parse(Res.readBytes("files/muscle_map.json").decodeToString())))
         loaded = true
+    }
+
+    // Built off the main thread and not part of `loaded`: users who never open the map shouldn't wait for it.
+    LaunchedEffect(Unit) {
+        val json = Res.readBytes("files/muscle_map.json").decodeToString()
+        mapState = withContext(Dispatchers.Default) { MuscleMapState(MapScene.from(MuscleArt.parse(json))) }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
