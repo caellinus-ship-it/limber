@@ -38,8 +38,12 @@ data class BodyArea(
     val region: Region,
     val name: String,
     val side: Side,
-    /** SVG element id in the muscle art; null for areas the art lacks (drawn as overlays). */
-    val artKey: String?,
+    /**
+     * The muscle-art element ids this area covers. Several shapes can share one
+     * area (the art splits some muscles into segments). Empty for areas the art
+     * lacks, which are drawn as overlays.
+     */
+    val artKeys: Set<String>,
 ) {
     val label: String
         get() = when (side) {

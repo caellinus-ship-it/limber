@@ -214,3 +214,10 @@ The catalog is the single source of truth for every tappable area: the art key i
 ---
 
 **Done when:** `scripts/check.sh` exits 0, and the desktop app launches as "Limber" with a dark red-accented theme, runs the placeholder routine, and shows Credits. No YogaBase art or audio remains, and `:core` coverage is ≥ 80%.
+
+## Post-review corrections (2026-10-24)
+
+The final review found two errors in this plan. The code follows the corrections below, not the original text.
+
+- **Abs are not suffix-free.** The art splits ab segments 2–4 into `_l`/`_r`; only `rectus_abdominis_1`, `platysma` and `sternohyoid` lack a suffix. The catalog is also now unique by **name + side**: several art shapes can belong to one area (all ab segments → one center "Abs"; the 8 side-abs shapes → one "Side abs (left)"; three shapes → "Hamstring (inner)"). So `BodyArea.artKey: String?` became **`artKeys: Set<String>`** (empty for overlays), and ids are name slugs plus `_l`/`_r` (`hamstring_outer_l`, `calf_r`, `abs`). Plan 2 consumes this shape.
+- **The YogaBase app icon was pose art too.** It is replaced on every platform by a generated placeholder (`scripts/icon/`), and `check.sh` now matches every tracked file against the git blob ids of all upstream YogaBase artwork (`scripts/yogabase-art-blobs.txt`), so renamed copies are caught.
