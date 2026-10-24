@@ -147,6 +147,7 @@ tasks.register("generateStoreScreenshots") {
 
 dependencies {
     implementation(project(":composeApp"))
+    implementation(project(":core"))
     testImplementation(libs.compose.runtime)
     testImplementation(libs.compose.material3)
     testImplementation(libs.compose.foundation)

@@ -12,6 +12,14 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import dev.limber.core.body.BodyAreas
+import dev.limber.core.body.Mark
+import dev.limber.core.body.Marks
+import dev.limber.core.body.Region
+import dev.limber.core.body.Side
+import dev.limber.core.map.MuscleArt
+import dev.limber.map.MapScene
+import dev.limber.map.MuscleMapCanvas
 import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
@@ -143,6 +151,18 @@ class ScreenshotTest {
         val credits = File("../composeApp/src/commonMain/composeResources/files/credits.md").readText()
         snap {
             CreditsScreen(text = credits, onBack = {})
+        }
+    }
+
+    @Test
+    fun muscleMapMarked() {
+        val art = MuscleArt.parse(File("../composeApp/src/commonMain/composeResources/files/muscle_map.json").readText())
+        val marks = Marks()
+            .set(BodyAreas.inRegion(Region.HAMSTRINGS, Side.LEFT).map { it.id }, Mark.TIGHT)
+            .set(listOf("calf_r"), Mark.PAIN)
+            .set(BodyAreas.inRegion(Region.SHOULDERS, Side.LEFT).map { it.id }, Mark.SORE)
+        snap {
+            MuscleMapCanvas(scene = MapScene.from(art), marks = marks, viewport = null, modifier = Modifier.fillMaxSize())
         }
     }
 }
