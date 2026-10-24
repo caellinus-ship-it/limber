@@ -98,3 +98,7 @@ Tests drive a simulated clock: a helper `run(feed, fromMs, minutes, idleAt: (Lon
 - [ ] **Step 3: Manual check, short thresholds.** Temporarily run with `NudgeSettings(afterMs = 2 * 60_000L)` (local edit, **not committed**). (a) Stay in one app typing for 3 minutes: expect one notification. (b) Lock the screen for 6 minutes, unlock, keep working 1 minute: expect no notification. (c) Close the window (app stays in the tray), keep typing 3 minutes: expect one notification. Revert the temporary edit and confirm `git diff` shows only the intended changes.
 - [ ] **Step 4: Commit:** `fix(macos): break reminder now fires after long single-app sessions`.
 - [ ] **Step 5: Stop and ask the user** before pushing `b/fix/macos-break-idle` or opening a PR on `Keylessboi/lumen`. Draft the PR body (problem, fix, tests, manual check results, "Zone B only, no core change") for them to review.
+
+## Post-review correction (2026-10-24)
+
+Task 2's rule ("call `onActivity(nowMs, isIdle = idleMs >= IDLE_RESET_MS)`") let a nudge fire during the first five minutes after someone walked away, because every idle tick under five minutes counted as screen time. `IdleFeed` now reports activity at the moment of the last input, `onActivity(nowMs - idleMs, isIdle = false)`, and resets outright at `idleMs >= IDLE_RESET_MS`. During a break the reported moment stops moving, so no nudge can fire; on return BreakReminder's gap rule decides whether it was a break (which also catches breaks just over five minutes that end between ticks).
