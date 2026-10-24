@@ -29,20 +29,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.limber.audio.rememberAudioPlayer
-import dev.limber.breathing.BreathingController
-import dev.limber.data.BreathingRepository
-import dev.limber.data.Difficulty
 import dev.limber.data.YogaRepository
 import dev.limber.navigation.AppNavHost
-import dev.limber.navigation.BreathingMenu
-import dev.limber.navigation.BreathingSession
 import dev.limber.navigation.Finish
 import dev.limber.navigation.MainMenu
 import dev.limber.navigation.Practice
 import dev.limber.session.SessionController
 import dev.limber.storage.UserStorage
-import dev.limber.ui.screens.BreathingMenuScreen
-import dev.limber.ui.screens.BreathingSessionScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.PracticeScreen
@@ -56,49 +49,34 @@ fun App(colorScheme: ColorScheme? = null) {
         ?: if (isSystemInDarkTheme()) DarkColorScheme else LightColorScheme
 
     val repository = remember { YogaRepository() }
-    val breathingRepository = remember { BreathingRepository() }
     val storage = remember { UserStorage() }
     val audioPlayer = rememberAudioPlayer()
     val navController = rememberNavController()
     val controller = remember(navController) {
         SessionController(repository, storage, audioPlayer, navController)
     }
-    val breathingController = remember { BreathingController() }
-
-    DisposableEffect(controller, breathingController) {
-        onDispose {
-            controller.dispose()
-            breathingController.dispose()
-        }
+    DisposableEffect(controller) {
+        onDispose { controller.dispose() }
     }
 
     var loaded by rememberSaveable { mutableStateOf(false) }
     var streak by remember { mutableStateOf(0) }
-    var totalXp by remember { mutableStateOf(0) }
     var completedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
-    var selectedDifficulty by rememberSaveable { mutableStateOf(Difficulty.INTERMEDIATE) }
-    var lastXpGained by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
         repository.loadAll()
-        breathingRepository.loadAll()
         streak = storage.refreshStreakOnLaunch()
-        totalXp = storage.getTotalXp()
         completedIds = storage.completedCategoryIds()
         loaded = true
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, controller, breathingController) {
+    DisposableEffect(lifecycleOwner, controller) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
                     val state = controller.state.value
                     if (state != null && !state.paused) controller.togglePause()
-                    val breathingState = breathingController.state.value
-                    if (breathingState != null && !breathingState.paused) {
-                        breathingController.togglePause()
-                    }
                 }
                 else -> {}
             }
@@ -127,44 +105,12 @@ fun App(colorScheme: ColorScheme? = null) {
                     composable<MainMenu> {
                         MainMenuScreen(
                             streak = streak,
-                            totalXp = totalXp,
                             categories = repository.categories(),
                             poses = repository.poses(),
                             completedCategoryIds = completedIds,
                             onCategoryClick = { category ->
-                                controller.startSession(category, selectedDifficulty)
+                                controller.startSession(category)
                                 navController.navigate(Practice(category.id))
-                            },
-                            onBreathingClick = {
-                                navController.navigate(BreathingMenu)
-                            },
-                        )
-                    }
-
-                    composable<BreathingMenu> {
-                        BreathingMenuScreen(
-                            techniques = breathingRepository.techniques(),
-                            onTechniqueClick = { technique ->
-                                breathingController.start(technique)
-                                navController.navigate(BreathingSession(technique.id))
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-
-                    composable<BreathingSession> { backStackEntry ->
-                        val route: BreathingSession = backStackEntry.toRoute()
-                        val technique = breathingRepository.techniqueById(route.techniqueId)
-                            ?: return@composable
-                        val breathingState by breathingController.state.collectAsState()
-
-                        BreathingSessionScreen(
-                            technique = technique,
-                            state = breathingState,
-                            onTogglePause = { breathingController.togglePause() },
-                            onBack = {
-                                breathingController.cancel()
-                                navController.popBackStack()
                             },
                         )
                     }
@@ -179,11 +125,6 @@ fun App(colorScheme: ColorScheme? = null) {
                             category = category,
                             poses = poses,
                             state = state,
-                            selectedDifficulty = selectedDifficulty,
-                            onDifficultyChange = {
-                                selectedDifficulty = it
-                                controller.setDifficulty(it)
-                            },
                             onSkipIntro = { controller.skipIntro() },
                             onTogglePause = { controller.togglePause() },
                             onToggleVoice = { controller.toggleVoice() },
@@ -193,10 +134,7 @@ fun App(colorScheme: ColorScheme? = null) {
                             },
                             onFinished = {
                                 // SessionController handles navigation; refresh local state here.
-                                val newTotalXp = storage.getTotalXp()
-                                lastXpGained = (newTotalXp - totalXp).coerceAtLeast(0)
                                 streak = storage.getStreak()
-                                totalXp = newTotalXp
                                 completedIds = storage.completedCategoryIds()
                             },
                         )
@@ -208,10 +146,8 @@ fun App(colorScheme: ColorScheme? = null) {
                         FinishScreen(
                             category = category,
                             streak = streak,
-                            xpGained = lastXpGained,
-                            totalXpAfter = totalXp,
                             onRestart = {
-                                controller.startSession(category, selectedDifficulty)
+                                controller.startSession(category)
                                 navController.navigate(Practice(category.id)) {
                                     popUpTo(MainMenu) { inclusive = false }
                                 }

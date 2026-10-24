@@ -26,16 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.limber.data.Difficulty
 import dev.limber.data.Pose
 import dev.limber.data.SessionCategory
 import limber.composeapp.generated.resources.Res
-import limber.composeapp.generated.resources.difficulty_advanced
-import limber.composeapp.generated.resources.difficulty_beginner
-import limber.composeapp.generated.resources.difficulty_intermediate
 import limber.composeapp.generated.resources.pose_count
 import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CategoryCard(
@@ -45,7 +40,6 @@ fun CategoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val difficulty = Difficulty.fromString(category.difficulty)
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -58,7 +52,13 @@ fun CategoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DifficultyBadge(difficulty)
+                Text(
+                    text = category.categoryName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
                 if (completed) {
                     Surface(
                         color = MaterialTheme.colorScheme.primary,
@@ -74,13 +74,6 @@ fun CategoryCard(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = category.categoryName,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = category.categoryDescription,
@@ -101,9 +94,8 @@ fun CategoryCard(
                             .clip(RoundedCornerShape(8.dp)),
                     ) {
                         PoseImage(
-                            poseId = pose.id,
+                            name = pose.name,
                             modifier = Modifier.size(48.dp),
-                            contentDescription = pose.englishName,
                         )
                     }
                 }
@@ -115,25 +107,5 @@ fun CategoryCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun DifficultyBadge(difficulty: Difficulty) {
-    val (label, color) = when (difficulty) {
-        Difficulty.BEGINNER -> stringResource(Res.string.difficulty_beginner) to MaterialTheme.colorScheme.primary
-        Difficulty.INTERMEDIATE -> stringResource(Res.string.difficulty_intermediate) to MaterialTheme.colorScheme.secondary
-        Difficulty.ADVANCED -> stringResource(Res.string.difficulty_advanced) to MaterialTheme.colorScheme.error
-    }
-    Surface(
-        color = color,
-        shape = RoundedCornerShape(6.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
     }
 }

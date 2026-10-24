@@ -2,7 +2,6 @@ package dev.limber.session
 
 import androidx.navigation.NavController
 import dev.limber.audio.AudioPlayer
-import dev.limber.data.Difficulty
 import dev.limber.data.Pose
 import dev.limber.data.SessionCategory
 import dev.limber.data.YogaRepository
@@ -20,11 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import limber.composeapp.generated.resources.Res
-import org.jetbrains.compose.resources.ExperimentalResourceApi
-import kotlin.random.Random
 
-@OptIn(ExperimentalResourceApi::class)
 class SessionController(
     private val repo: YogaRepository,
     val storage: UserStorage,
@@ -40,19 +35,16 @@ class SessionController(
     private var paused: Boolean = false
     private var voice: Boolean = storage.voiceEnabled()
     private var skipIntroRequested: Boolean = false
-    private var currentDifficulty: Difficulty = Difficulty.INTERMEDIATE
 
-    fun startSession(category: SessionCategory, difficulty: Difficulty) {
+    fun startSession(category: SessionCategory) {
         cancel()
         paused = false
         skipIntroRequested = false
         voice = storage.voiceEnabled()
-        currentDifficulty = difficulty
         val poses = repo.posesForCategory(category)
         _state.value = SessionUiState(
             category = category,
             poses = poses,
-            difficulty = difficulty,
             phase = SessionPhase.Idle,
             paused = false,
             voiceEnabled = voice,
@@ -60,11 +52,6 @@ class SessionController(
             streakAfter = storage.getStreak(),
         )
         runJob = scope.launch { runSession(category, poses) }
-    }
-
-    fun setDifficulty(difficulty: Difficulty) {
-        currentDifficulty = difficulty
-        _state.update { it?.copy(difficulty = difficulty) }
     }
 
     private suspend fun runSession(
@@ -77,7 +64,6 @@ class SessionController(
         }
 
         // --- Intro ---
-        if (voice) playRes(INTRO_AUDIO.random(Random.Default))
         var introRemaining = INTRO_SECONDS
         _state.update { it?.copy(phase = SessionPhase.Intro(introRemaining)) }
         while (introRemaining > 0 && !skipIntroRequested) {
@@ -88,15 +74,12 @@ class SessionController(
         }
 
         // --- Poses ---
-        // Lock in final difficulty chosen during intro.
-        val difficulty = currentDifficulty
-        val totalDurationSeconds = poses.sumOf { (it.baseTime * difficulty.multiplier).toInt().coerceAtLeast(1) }
+        val totalDurationSeconds = poses.sumOf { it.baseTime.coerceAtLeast(1) }
         var elapsedSeconds = 0
         for ((index, pose) in poses.withIndex()) {
-            val total = (pose.baseTime * difficulty.multiplier).toInt().coerceAtLeast(1)
+            val total = pose.baseTime.coerceAtLeast(1)
             var remaining = total
             var sideSwitched = false
-            if (voice) playRes("files/audio/${pose.id}.mp3")
             _state.update {
                 it?.copy(
                     phase = SessionPhase.Holding(
@@ -117,7 +100,6 @@ class SessionController(
                 elapsedSeconds++
                 if (pose.hasTwoSides && !sideSwitched && remaining <= total / 2) {
                     sideSwitched = true
-                    if (voice) playRes(SWITCH_SIDE_AUDIO)
                 }
                 _state.update {
                     it?.copy(
@@ -137,7 +119,6 @@ class SessionController(
         }
 
         // --- Finish ---
-        if (voice) playRes(CONGRATS_AUDIO)
         val result = storage.recordSessionCompleted(category.id)
         _state.update {
             it?.copy(
@@ -181,22 +162,7 @@ class SessionController(
         audio.release()
     }
 
-    private suspend fun playRes(path: String) {
-        try {
-            audio.play(Res.readBytes(path), loop = false)
-        } catch (_: Exception) {
-            // Missing audio — silently skip.
-        }
-    }
-
     companion object {
         const val INTRO_SECONDS = 10
-        val INTRO_AUDIO = listOf(
-            "files/audio/start_01.mp3",
-            "files/audio/start_02.mp3",
-            "files/audio/start_03.mp3",
-        )
-        const val SWITCH_SIDE_AUDIO = "files/audio/switch_side.mp3"
-        const val CONGRATS_AUDIO = "files/audio/congratulations.mp3"
     }
 }

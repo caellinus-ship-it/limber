@@ -17,9 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.limber.data.SessionCategory
-import dev.limber.storage.UserStorage
-import dev.limber.ui.components.LevelUpBanner
-import dev.limber.ui.components.XpGainedChip
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back_to_menu
 import limber.composeapp.generated.resources.great_job
@@ -33,24 +30,9 @@ import org.jetbrains.compose.resources.stringResource
 fun FinishScreen(
     category: SessionCategory,
     streak: Int,
-    xpGained: Int,
-    totalXpAfter: Int,
     onRestart: () -> Unit,
     onBackToMenu: () -> Unit,
 ) {
-    val levelAfter = UserStorage.levelForXp(totalXpAfter)
-    val levelBefore = UserStorage.levelForXp(totalXpAfter - xpGained)
-    val levelChange = if (levelAfter > levelBefore) {
-        UserStorage.LevelChange(
-            oldLevel = levelBefore,
-            newLevel = levelAfter,
-            totalXpBefore = totalXpAfter - xpGained,
-            totalXpAfter = totalXpAfter,
-        )
-    } else {
-        null
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,14 +62,6 @@ fun FinishScreen(
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.primary,
         )
-        if (xpGained > 0) {
-            Spacer(Modifier.height(16.dp))
-            XpGainedChip(xpGained = xpGained)
-        }
-        if (levelChange != null) {
-            Spacer(Modifier.height(16.dp))
-            LevelUpBanner(levelChange = levelChange)
-        }
         Spacer(Modifier.height(32.dp))
         Button(
             onClick = onRestart,

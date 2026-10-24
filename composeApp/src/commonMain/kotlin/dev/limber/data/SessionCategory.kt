@@ -9,5 +9,4 @@ data class SessionCategory(
     @SerialName("category_name") val categoryName: String,
     @SerialName("category_description") val categoryDescription: String,
     val poses: List<Int>,
-    val difficulty: String,
 )

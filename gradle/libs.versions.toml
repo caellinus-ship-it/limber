@@ -17,8 +17,6 @@ kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.11.0"
 kotlinx-datetime = "0.8.0"
 androidx-navigation = "2.9.2"
-play-review = "2.0.2"
-mp3spi = "1.9.5.4"
 paparazzi = "2.0.0-alpha05"
 
 [libraries]
@@ -40,8 +38,6 @@ androidx-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycl
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
 multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
-play-review = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
-mp3spi = { module = "com.googlecode.soundlibs:mp3spi", version.ref = "mp3spi" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

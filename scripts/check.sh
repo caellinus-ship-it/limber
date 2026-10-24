@@ -10,6 +10,14 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 
 cd "$(dirname "$0")/.."
 
+# YogaBase's pose art and voice clips have unclear licensing (spec §4): none may ship.
+leftovers=$(git ls-files | grep -E 'composeResources/(drawable/pose_|files/audio/)|\.mp3$|^media/' || true)
+if [ -n "$leftovers" ]; then
+  echo "YogaBase art/audio still tracked:" >&2
+  echo "$leftovers" >&2
+  exit 1
+fi
+
 # Compose refuses to package with Homebrew's JDK (JetBrains/compose-multiplatform#3107).
 # Fine for this local smoke build; release packaging should use a vendor JDK.
 ./gradlew \
@@ -17,6 +25,6 @@ cd "$(dirname "$0")/.."
   spotlessCheck \
   :composeApp:desktopTest \
   :composeApp:createDistributable \
-  :androidApp:assembleFossDebug \
+  :androidApp:assembleDebug \
   :screenshotTests:verifyPaparazziDebug \
   :composeApp:linkDebugFrameworkIosSimulatorArm64

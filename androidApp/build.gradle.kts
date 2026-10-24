@@ -27,17 +27,6 @@ android {
         versionName = libs.versions.appVersion.get()
     }
 
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("playStore") {
-            dimension = "distribution"
-        }
-        create("foss") {
-            dimension = "distribution"
-            isDefault = true
-        }
-    }
-
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -85,5 +74,4 @@ android {
 dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
-    "playStoreImplementation"(libs.play.review)
 }

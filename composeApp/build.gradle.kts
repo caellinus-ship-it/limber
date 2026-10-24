@@ -1,7 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -44,30 +42,11 @@ kotlin {
 
     jvm("desktop")
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        outputModuleName = "composeApp"
-        browser {
-            val rootDirPath = rootProject.layout.projectDirectory.asFile.path
-            val projectDirPath = layout.projectDirectory.asFile.path
-            commonWebpackConfig {
-                outputFileName = "composeApp.js"
-                devServer =
-                    (devServer ?: KotlinWebpackConfig.DevServer()).apply {
-                        static(rootDirPath)
-                        static(projectDirPath)
-                    }
-            }
-        }
-        binaries.executable()
-    }
-
     sourceSets {
         val desktopMain by getting
         val nonIosMain by creating { dependsOn(commonMain.get()) }
         androidMain.get().dependsOn(nonIosMain)
         desktopMain.dependsOn(nonIosMain)
-        wasmJsMain.get().dependsOn(nonIosMain)
 
         androidMain.dependencies {
             implementation(libs.compose.ui.tooling.preview)
@@ -89,10 +68,14 @@ kotlin {
             implementation(libs.multiplatform.settings.no.arg)
             implementation(libs.navigation.compose)
         }
+        val desktopTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
-            implementation(libs.mp3spi)
         }
     }
 }
@@ -102,15 +85,12 @@ compose.desktop {
         mainClass = "dev.limber.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             packageName = "Limber"
             packageVersion = libs.versions.appVersion.get()
 
             macOS {
                 iconFile.set(project.file("icon.icns"))
-            }
-            windows {
-                iconFile.set(project.file("icon.ico"))
             }
             linux {
                 iconFile.set(project.file("icon.png"))

@@ -56,12 +56,10 @@ class ScreenshotTest {
         snap {
             MainMenuScreen(
                 streak = 5,
-                totalXp = 320,
                 categories = sampleCategories,
                 poses = samplePoses,
                 completedCategoryIds = setOf(1),
                 onCategoryClick = {},
-                onBreathingClick = {},
             )
         }
     }
@@ -73,8 +71,6 @@ class ScreenshotTest {
                 category = practiceCategory,
                 poses = practicePoses,
                 state = introState(),
-                selectedDifficulty = dev.limber.data.Difficulty.INTERMEDIATE,
-                onDifficultyChange = {},
                 onSkipIntro = {},
                 onTogglePause = {},
                 onToggleVoice = {},
@@ -90,9 +86,7 @@ class ScreenshotTest {
             PracticeScreen(
                 category = practiceCategory,
                 poses = practicePoses,
-                state = holdingState(poseIndex = 2, secondsRemaining = 28, totalSeconds = 45, progress = 0.38f),
-                selectedDifficulty = dev.limber.data.Difficulty.INTERMEDIATE,
-                onDifficultyChange = {},
+                state = holdingState(poseIndex = 0, secondsRemaining = 22, totalSeconds = 30, progress = 0.1f),
                 onSkipIntro = {},
                 onTogglePause = {},
                 onToggleVoice = {},
@@ -103,20 +97,18 @@ class ScreenshotTest {
     }
 
     @Test
-    fun practiceHoldingMirrored() {
+    fun practiceHoldingSecondSide() {
         snap {
             PracticeScreen(
                 category = practiceCategory,
                 poses = practicePoses,
                 state = holdingState(
-                    poseIndex = 5,
-                    secondsRemaining = 18,
-                    totalSeconds = 45,
+                    poseIndex = 2,
+                    secondsRemaining = 12,
+                    totalSeconds = 30,
                     sideSwitched = true,
-                    progress = 0.62f,
+                    progress = 0.86f,
                 ),
-                selectedDifficulty = dev.limber.data.Difficulty.INTERMEDIATE,
-                onDifficultyChange = {},
                 onSkipIntro = {},
                 onTogglePause = {},
                 onToggleVoice = {},
@@ -132,8 +124,6 @@ class ScreenshotTest {
             FinishScreen(
                 category = practiceCategory,
                 streak = 6,
-                xpGained = 50,
-                totalXpAfter = 800,
                 onRestart = {},
                 onBackToMenu = {},
             )

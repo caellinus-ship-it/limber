@@ -30,13 +30,12 @@ fun PoseCard(pose: Pose, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PoseImage(
-                poseId = pose.id,
+                name = pose.name,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                contentDescription = pose.englishName,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = pose.englishName,
+                text = pose.name,
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
             )

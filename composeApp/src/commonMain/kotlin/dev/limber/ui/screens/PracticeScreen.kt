@@ -40,13 +40,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.limber.data.Difficulty
 import dev.limber.data.Pose
 import dev.limber.data.SessionCategory
+import dev.limber.session.HoldingCue
 import dev.limber.session.SessionPhase
 import dev.limber.session.SessionUiState
+import dev.limber.session.holdingCue
 import dev.limber.ui.components.BackIcon
-import dev.limber.ui.components.DifficultySelector
 import dev.limber.ui.components.PoseImage
 import dev.limber.ui.components.PosePreviewStrip
 import limber.composeapp.generated.resources.Res
@@ -62,12 +62,11 @@ import limber.composeapp.generated.resources.skip_intro
 import limber.composeapp.generated.resources.timer_get_ready
 import limber.composeapp.generated.resources.timer_hold
 import limber.composeapp.generated.resources.timer_next_soon
+import limber.composeapp.generated.resources.timer_other_side
 import limber.composeapp.generated.resources.total_duration
 import limber.composeapp.generated.resources.voice_off
 import limber.composeapp.generated.resources.voice_on
 import org.jetbrains.compose.resources.stringResource
-
-private const val INTRO_PLACEHOLDER_POSE_ID = 5
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,8 +74,6 @@ fun PracticeScreen(
     category: SessionCategory,
     poses: List<Pose>,
     state: SessionUiState?,
-    selectedDifficulty: Difficulty,
-    onDifficultyChange: (Difficulty) -> Unit,
     onSkipIntro: () -> Unit,
     onTogglePause: () -> Unit,
     onToggleVoice: () -> Unit,
@@ -127,8 +124,6 @@ fun PracticeScreen(
 
             is SessionPhase.Intro -> IntroBody(
                 poses = poses,
-                selectedDifficulty = selectedDifficulty,
-                onDifficultyChange = onDifficultyChange,
                 secondsRemaining = current.secondsRemaining,
                 onSkip = onSkipIntro,
             )
@@ -177,14 +172,11 @@ fun PracticeScreen(
 @Composable
 private fun IntroBody(
     poses: List<Pose>,
-    selectedDifficulty: Difficulty,
-    onDifficultyChange: (Difficulty) -> Unit,
     secondsRemaining: Int,
     onSkip: () -> Unit,
 ) {
-    val totalSeconds = poses.sumOf {
-        (it.baseTime * selectedDifficulty.multiplier).toInt().coerceAtLeast(1)
-    }
+    val totalSeconds = poses.sumOf { it.baseTime.coerceAtLeast(1) }
+    val firstName = poses.firstOrNull()?.name.orEmpty()
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -194,7 +186,7 @@ private fun IntroBody(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PoseImage(
-                    poseId = INTRO_PLACEHOLDER_POSE_ID,
+                    name = firstName,
                     modifier = Modifier.fillMaxHeight().aspectRatio(1f),
                 )
                 Spacer(Modifier.width(24.dp))
@@ -205,8 +197,6 @@ private fun IntroBody(
                 ) {
                     IntroInfo(
                         secondsRemaining = secondsRemaining,
-                        selectedDifficulty = selectedDifficulty,
-                        onDifficultyChange = onDifficultyChange,
                         minutes = minutes,
                         seconds = seconds,
                         onSkip = onSkip,
@@ -220,14 +210,12 @@ private fun IntroBody(
                 verticalArrangement = Arrangement.Center,
             ) {
                 PoseImage(
-                    poseId = INTRO_PLACEHOLDER_POSE_ID,
+                    name = firstName,
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 )
                 Spacer(Modifier.height(16.dp))
                 IntroInfo(
                     secondsRemaining = secondsRemaining,
-                    selectedDifficulty = selectedDifficulty,
-                    onDifficultyChange = onDifficultyChange,
                     minutes = minutes,
                     seconds = seconds,
                     onSkip = onSkip,
@@ -240,8 +228,6 @@ private fun IntroBody(
 @Composable
 private fun IntroInfo(
     secondsRemaining: Int,
-    selectedDifficulty: Difficulty,
-    onDifficultyChange: (Difficulty) -> Unit,
     minutes: Int,
     seconds: Int,
     onSkip: () -> Unit,
@@ -264,11 +250,6 @@ private fun IntroInfo(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(24.dp))
-    DifficultySelector(
-        selected = selectedDifficulty,
-        onSelected = onDifficultyChange,
-    )
-    Spacer(Modifier.height(12.dp))
     Text(
         text = stringResource(Res.string.total_duration, minutes, seconds),
         style = MaterialTheme.typography.titleMedium,
@@ -290,9 +271,10 @@ private fun HoldingBody(
     onTogglePause: () -> Unit,
 ) {
     val pose = poses.getOrNull(phase.poseIndex) ?: return
-    val label = when {
-        phase.secondsRemaining <= 3 -> stringResource(Res.string.timer_next_soon)
-        else -> stringResource(Res.string.timer_hold)
+    val label = when (holdingCue(phase)) {
+        HoldingCue.NEXT_SOON -> stringResource(Res.string.timer_next_soon)
+        HoldingCue.OTHER_SIDE -> stringResource(Res.string.timer_other_side)
+        HoldingCue.HOLD -> stringResource(Res.string.timer_hold)
     }
     Column(modifier = Modifier.fillMaxSize()) {
         LinearProgressIndicator(
@@ -306,10 +288,8 @@ private fun HoldingBody(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PoseImage(
-                        poseId = pose.id,
-                        mirrored = phase.sideSwitched,
+                        name = pose.name,
                         modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                        contentDescription = pose.englishName,
                     )
                     Spacer(Modifier.width(24.dp))
                     Column(
@@ -335,10 +315,8 @@ private fun HoldingBody(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     PoseImage(
-                        poseId = pose.id,
-                        mirrored = phase.sideSwitched,
+                        name = pose.name,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).aspectRatio(1f),
-                        contentDescription = pose.englishName,
                     )
                     Spacer(Modifier.height(8.dp))
                     HoldingInfo(
@@ -367,7 +345,7 @@ private fun HoldingInfo(
     onTogglePause: () -> Unit,
 ) {
     Text(
-        text = pose.englishName,
+        text = pose.name,
         style = MaterialTheme.typography.headlineSmall,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = 16.dp),
