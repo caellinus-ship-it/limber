@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.limber.data.Pose
 
@@ -38,6 +39,9 @@ fun PoseCard(pose: Pose, modifier: Modifier = Modifier) {
                 text = pose.name,
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
