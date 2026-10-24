@@ -1,4 +1,4 @@
-# YogaBase
+# Limber
 
 A Kotlin Multiplatform / Compose Multiplatform yoga practice app. Browse poses, follow guided sessions with voice guidance, and track your streak.
 

@@ -10,7 +10,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.inspiredandroid.yogabase.screenshots"
+    namespace = "dev.limber.screenshots"
     compileSdk =
         libs.versions.android.compileSdk
             .get()

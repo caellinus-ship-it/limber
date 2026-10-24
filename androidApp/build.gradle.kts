@@ -4,14 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "com.inspiredandroid.yogabase.app"
+    namespace = "dev.limber.app"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
             .toInt()
 
     defaultConfig {
-        applicationId = "com.inspiredandroid.yogabase"
+        applicationId = "dev.limber.app"
         minSdk =
             libs.versions.android.minSdk
                 .get()

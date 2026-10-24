@@ -1,4 +1,4 @@
-rootProject.name = "YogaBase"
+rootProject.name = "Limber"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 

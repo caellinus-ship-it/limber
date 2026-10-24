@@ -15,7 +15,7 @@ plugins {
 kotlin {
     applyDefaultHierarchyTemplate()
     android {
-        namespace = "com.inspiredandroid.yogabase"
+        namespace = "dev.limber"
         compileSdk =
             libs.versions.android.compileSdk
                 .get()
@@ -99,11 +99,11 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "com.inspiredandroid.yogabase.MainKt"
+        mainClass = "dev.limber.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-            packageName = "YogaBase"
+            packageName = "Limber"
             packageVersion = libs.versions.appVersion.get()
 
             macOS {
