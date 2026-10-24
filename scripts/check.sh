@@ -11,7 +11,10 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 cd "$(dirname "$0")/.."
 
 # YogaBase's pose art and voice clips have unclear licensing (spec §4): none may ship.
+# Matched by content, not name: scripts/yogabase-art-blobs.txt holds the git blob id of
+# every image and clip in upstream YogaBase, so a renamed or overlooked copy still fails.
 leftovers=$(git ls-files | grep -E 'composeResources/(drawable/pose_|files/audio/)|\.mp3$|^media/' || true)
+leftovers+=$(git ls-files -s | awk '{print $2, $4}' | grep -F -f <(sed 's/$/ /' scripts/yogabase-art-blobs.txt) | awk '{print $2}' || true)
 if [ -n "$leftovers" ]; then
   echo "YogaBase art/audio still tracked:" >&2
   echo "$leftovers" >&2
