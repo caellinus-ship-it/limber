@@ -1,66 +1,73 @@
 package dev.limber.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import dev.limber.core.theme.Palette
 
-val Primary = Color(0xFF38A169)
+// Limber's palette (spec §7). Dark by default; the light scheme is unfinished and unused for now.
+val Primary = Color(Palette.BODY_HIGHLIGHT)
 private val OnPrimary = Color.White
-val PrimaryContainer = Color(0xFFC6F6D5)
-val OnPrimaryContainer = Color(0xFF1C4532)
-private val Secondary = Color(0xFF2F855A)
-private val OnSecondary = Color.White
-private val Background = Color.White
-private val OnBackground = Color.Black
-private val Surface = Color.White
-private val OnSurface = Color.Black
-private val SurfaceVariant = Color(0xFFF5F5F5)
-private val OnSurfaceVariant = Color(0xFF666666)
+val PrimaryContainer = Color(0xFF4A1414)
+val OnPrimaryContainer = Color(0xFFF6D4D4)
 
-val SuccessGreen = Color(0xFF5C8E58)
 val ErrorRed = Color(0xFFB00020)
+
+/** The four palette colors for screens that draw marks (muscle map, history, charts). */
+data class LimberColors(
+    val body: Color,
+    val bodyHighlight: Color,
+    val tight: Color,
+    val sore: Color,
+    val pain: Color,
+)
+
+val DefaultLimberColors = LimberColors(
+    body = Color(Palette.BODY),
+    bodyHighlight = Color(Palette.BODY_HIGHLIGHT),
+    tight = Color(Palette.TIGHT),
+    sore = Color(Palette.SORE),
+    pain = Color(Palette.PAIN),
+)
+
+val LocalLimberColors = staticCompositionLocalOf { DefaultLimberColors }
 
 internal val LightColorScheme = lightColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
-    primaryContainer = PrimaryContainer,
-    onPrimaryContainer = OnPrimaryContainer,
-    secondary = Secondary,
-    onSecondary = OnSecondary,
-    background = Background,
-    onBackground = OnBackground,
-    surface = Surface,
-    onSurface = OnSurface,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = OnSurfaceVariant,
+    primaryContainer = Color(0xFFF6D4D4),
+    onPrimaryContainer = Color(0xFF4A1414),
+    secondary = Color(Palette.BODY),
+    onSecondary = Color.White,
     error = ErrorRed,
     onError = Color.White,
 )
 
 internal val DarkColorScheme = darkColorScheme(
     primary = Primary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF1C4532),
-    onPrimaryContainer = Color(0xFFC6F6D5),
-    secondary = Primary,
+    onPrimary = OnPrimary,
+    primaryContainer = PrimaryContainer,
+    onPrimaryContainer = OnPrimaryContainer,
+    secondary = Color(Palette.BODY),
     onSecondary = Color.White,
-    background = Color.Black,
-    onBackground = Color(0xFFE6E1E5),
-    surface = Color.Black,
-    onSurface = Color(0xFFE6E1E5),
-    surfaceVariant = Color(0xFF2A2A2A),
-    onSurfaceVariant = Color(0xFFB0B0B0),
-    surfaceContainer = Color(0xFF2A2A2A),
-    surfaceContainerHigh = Color(0xFF333333),
+    background = Color(0xFF0E0F12),
+    onBackground = Color(0xFFE8E8EA),
+    surface = Color(0xFF0E0F12),
+    onSurface = Color(0xFFE8E8EA),
+    surfaceVariant = Color(0xFF24262C),
+    onSurfaceVariant = Color(0xFFB4B6BC),
+    surfaceContainer = Color(0xFF1A1B20),
+    surfaceContainerHigh = Color(0xFF24262C),
     error = ErrorRed,
     onError = Color.White,
 )
@@ -160,12 +167,14 @@ private val AppTypography = Typography(
 
 @Composable
 fun LimberTheme(
-    colorScheme: ColorScheme = if (isSystemInDarkTheme()) DarkColorScheme else LightColorScheme,
+    colorScheme: ColorScheme = DarkColorScheme,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AppTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalLimberColors provides DefaultLimberColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AppTypography,
+            content = content,
+        )
+    }
 }

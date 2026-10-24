@@ -3,6 +3,8 @@ package dev.limber.screenshots
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -37,16 +39,19 @@ class ScreenshotTest {
     }
 
     private fun snap(content: @Composable () -> Unit) {
-        paparazzi.unsafeUpdateConfig(theme = "android:Theme.Material.Light.NoActionBar")
+        paparazzi.unsafeUpdateConfig(theme = "android:Theme.Material.NoActionBar")
         paparazzi.snapshot {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 LimberTheme {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 24.dp, bottom = 24.dp),
-                    ) {
-                        content()
+                    // Same background surface App() draws, so screens render as they do in the app.
+                    Surface(color = MaterialTheme.colorScheme.background) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 24.dp, bottom = 24.dp),
+                        ) {
+                            content()
+                        }
                     }
                 }
             }

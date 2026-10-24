@@ -2,7 +2,6 @@
 
 package dev.limber
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -42,7 +41,6 @@ import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.PracticeScreen
 import dev.limber.ui.theme.DarkColorScheme
-import dev.limber.ui.theme.LightColorScheme
 import dev.limber.ui.theme.LimberTheme
 import limber.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -50,7 +48,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 @Composable
 fun App(colorScheme: ColorScheme? = null) {
     val resolvedScheme = colorScheme
-        ?: if (isSystemInDarkTheme()) DarkColorScheme else LightColorScheme
+        ?: DarkColorScheme
 
     val repository = remember { YogaRepository() }
     val storage = remember { UserStorage() }
