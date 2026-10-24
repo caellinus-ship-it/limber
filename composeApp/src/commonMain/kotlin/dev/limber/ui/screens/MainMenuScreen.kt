@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -24,6 +25,7 @@ import dev.limber.ui.components.CategoryCard
 import dev.limber.ui.components.PoseCard
 import dev.limber.ui.components.StreakHeader
 import limber.composeapp.generated.resources.Res
+import limber.composeapp.generated.resources.credits
 import limber.composeapp.generated.resources.section_all_poses
 import limber.composeapp.generated.resources.section_sessions
 import org.jetbrains.compose.resources.stringResource
@@ -35,6 +37,7 @@ fun MainMenuScreen(
     poses: List<Pose>,
     completedCategoryIds: Set<Int>,
     onCategoryClick: (SessionCategory) -> Unit,
+    onCreditsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val posesById = poses.associateBy { it.id }
@@ -105,6 +108,12 @@ fun MainMenuScreen(
                         modifier = Modifier.width(150.dp),
                     )
                 }
+            }
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            TextButton(onClick = onCreditsClick) {
+                Text(stringResource(Res.string.credits))
             }
         }
     }

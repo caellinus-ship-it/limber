@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.PracticeScreen
@@ -19,6 +20,7 @@ import org.jetbrains.compose.resources.setResourceReaderAndroidContext
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 class ScreenshotTest {
     @get:Rule
@@ -127,6 +129,15 @@ class ScreenshotTest {
                 onRestart = {},
                 onBackToMenu = {},
             )
+        }
+    }
+
+    @Test
+    fun creditsScreen() {
+        // The text the app bundles; Gradle runs these tests from the screenshotTests module directory.
+        val credits = File("../composeApp/src/commonMain/composeResources/files/credits.md").readText()
+        snap {
+            CreditsScreen(text = credits, onBack = {})
         }
     }
 }

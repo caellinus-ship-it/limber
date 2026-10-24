@@ -1,50 +1,23 @@
 # Limber
 
-A Kotlin Multiplatform / Compose Multiplatform yoga practice app. Browse poses, follow guided sessions with voice guidance, and track your streak.
+A personalized stretching app for Linux, Android, macOS and iOS. Each day starts with a short check-in that finds what's tight or sore, and that shapes three short routines: morning, during the day, and before bed. Built for one person and their teammates and friends; data syncs over end-to-end encrypted XMPP, like its sibling app [Lumen](https://github.com/Keylessboi/lumen).
 
-Runs on Android, iOS, Desktop (macOS/Windows/Linux), and the web (WASM).
+Design: [`docs/superpowers/specs/2026-10-23-limber-design.md`](docs/superpowers/specs/2026-10-23-limber-design.md) · Roadmap: [`docs/superpowers/plans/2026-10-23-roadmap.md`](docs/superpowers/plans/2026-10-23-roadmap.md)
 
-## Screenshots
+## Status
 
-<p>
-  <img src="media/screen_android_01.png" width="180" alt="Main menu" />
-  <img src="media/screen_android_02.png" width="180" alt="Session intro" />
-  <img src="media/screen_android_03.png" width="180" alt="Holding a pose" />
-  <img src="media/screen_android_04.png" width="180" alt="Side-switched pose" />
-  <img src="media/screen_android_05.png" width="180" alt="Session finished" />
-</p>
+Foundation only: the session player runs a placeholder routine. The muscle map, onboarding, stretch library and routines arrive in later plans.
 
 ## Build
 
-```bash
-# Android
-./gradlew :androidApp:installFossDebug
-
-# Desktop (current OS)
-./gradlew :composeApp:run
-
-# Web (WASM)
-./gradlew :composeApp:wasmJsBrowserRun
-
-# iOS
-open iosApp/iosApp.xcodeproj   # then build & run in Xcode
-```
-
-## Regenerating screenshots
-
-Snapshots are produced by Paparazzi in the `:screenshotTests` module.
+The dev Mac's default JDK is 11, which the build rejects; use JDK 21 and point at the Android SDK:
 
 ```bash
-# Record snapshots (phone + tablet, all sizes)
-./gradlew :screenshotTests:recordPaparazziDebug
-
-# Copy the chosen snapshots to media/ for this README
-./gradlew :screenshotTests:updateScreenshots
-
-# Copy Play Store-sized snapshots to fastlane/metadata/android/en-US/images/
-./gradlew :screenshotTests:generateStoreScreenshots
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21 ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ```
+
+`scripts/check.sh` runs everything (format check, tests with coverage, desktop/Android/iOS builds, screenshot tests). Run the desktop app with `./gradlew :composeApp:run`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GNU Affero General Public License v3.0 — see [`LICENSE`](LICENSE). Limber started as a fork of [YogaBase](https://github.com/SimonSchubert/YogaBase) (MIT); attributions are in [`NOTICE.md`](NOTICE.md) and on the in-app Credits screen.

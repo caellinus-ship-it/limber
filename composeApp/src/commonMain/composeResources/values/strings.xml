@@ -20,6 +20,7 @@
     <string name="voice_off">Voice off</string>
     <string name="fullscreen">Toggle fullscreen</string>
     <string name="back">Back</string>
+    <string name="credits">Credits</string>
 
     <string name="get_ready">Get ready for your session!</string>
     <string name="timer_get_ready">Get ready…</string>

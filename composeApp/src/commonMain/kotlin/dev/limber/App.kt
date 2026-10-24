@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalComposeUiApi::class)
+@file:OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class)
 
 package dev.limber
 
@@ -31,17 +31,21 @@ import androidx.navigation.toRoute
 import dev.limber.audio.rememberAudioPlayer
 import dev.limber.data.YogaRepository
 import dev.limber.navigation.AppNavHost
+import dev.limber.navigation.Credits
 import dev.limber.navigation.Finish
 import dev.limber.navigation.MainMenu
 import dev.limber.navigation.Practice
 import dev.limber.session.SessionController
 import dev.limber.storage.UserStorage
+import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.PracticeScreen
 import dev.limber.ui.theme.DarkColorScheme
 import dev.limber.ui.theme.LightColorScheme
 import dev.limber.ui.theme.LimberTheme
+import limber.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 @Composable
 fun App(colorScheme: ColorScheme? = null) {
@@ -62,11 +66,13 @@ fun App(colorScheme: ColorScheme? = null) {
     var loaded by rememberSaveable { mutableStateOf(false) }
     var streak by remember { mutableStateOf(0) }
     var completedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var credits by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         repository.loadAll()
         streak = storage.refreshStreakOnLaunch()
         completedIds = storage.completedCategoryIds()
+        credits = Res.readBytes("files/credits.md").decodeToString()
         loaded = true
     }
 
@@ -112,7 +118,12 @@ fun App(colorScheme: ColorScheme? = null) {
                                 controller.startSession(category)
                                 navController.navigate(Practice(category.id))
                             },
+                            onCreditsClick = { navController.navigate(Credits) },
                         )
+                    }
+
+                    composable<Credits> {
+                        CreditsScreen(text = credits, onBack = { navController.popBackStack() })
                     }
 
                     composable<Practice> { backStackEntry ->

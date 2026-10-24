@@ -10,3 +10,6 @@ data class Practice(val categoryId: Int)
 
 @Serializable
 data class Finish(val categoryId: Int)
+
+@Serializable
+object Credits
