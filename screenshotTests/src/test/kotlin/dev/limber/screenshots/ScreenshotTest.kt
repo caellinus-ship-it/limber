@@ -21,6 +21,7 @@ import dev.limber.core.map.MuscleArt
 import dev.limber.map.MapScene
 import dev.limber.map.MuscleMapCanvas
 import dev.limber.ui.screens.CreditsScreen
+import dev.limber.ui.screens.MuscleMapScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.PracticeScreen
@@ -164,5 +165,10 @@ class ScreenshotTest {
         snap {
             MuscleMapCanvas(scene = MapScene.from(art), marks = marks, viewport = null, modifier = Modifier.fillMaxSize())
         }
+    }
+
+    @Test
+    fun muscleMapScreen() {
+        snap { MuscleMapScreen(state = markedMapState(), onBack = {}) }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import dev.limber.ui.screens.MainMenuScreen
+import dev.limber.ui.screens.MuscleMapScreen
 import dev.limber.ui.theme.LimberTheme
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.setResourceReaderAndroidContext
@@ -42,6 +43,18 @@ class WideScreenshotTest {
                         completedCategoryIds = setOf(1),
                         onCategoryClick = {},
                     )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun muscleMapScreenWide() {
+        paparazzi.unsafeUpdateConfig(theme = "android:Theme.Material.NoActionBar")
+        paparazzi.snapshot {
+            LimberTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    MuscleMapScreen(state = markedMapState(), onBack = {})
                 }
             }
         }

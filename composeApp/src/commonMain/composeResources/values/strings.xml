@@ -44,4 +44,25 @@
     <string name="quit">Quit</string>
     <string name="cancel">Cancel</string>
 
+    <string name="map_title">What's tight or sore?</string>
+    <string name="map_menu_title">Muscle map</string>
+    <string name="map_menu_subtitle">Mark what's tight, sore or painful. Zoom in to pick single muscles.</string>
+    <string name="map_marked_today">Marked today</string>
+    <string name="map_nothing_marked">Nothing marked yet. Tap a muscle on the map.</string>
+    <string name="map_clear_all">Clear all</string>
+    <string name="map_remove">Remove</string>
+    <string name="mark_tight">Tight</string>
+    <string name="mark_sore">Sore</string>
+    <string name="mark_pain">Pain</string>
+    <string name="map_key">Key</string>
+    <string name="map_key_tight">Tight: more stretching here today</string>
+    <string name="map_key_sore">Sore: gentle work, no deep stretch</string>
+    <string name="map_key_pain">Pain: skipped today (dashed outline)</string>
+    <string name="map_mode_region">Marking whole areas · zoom in for single muscles</string>
+    <string name="map_mode_area">Marking single muscles</string>
+    <string name="map_front">Front</string>
+    <string name="map_back">Back</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_fit">Show the whole body</string>
 </resources>

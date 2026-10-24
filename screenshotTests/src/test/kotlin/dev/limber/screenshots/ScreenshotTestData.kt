@@ -1,6 +1,15 @@
 package dev.limber.screenshots
 
+import dev.limber.core.body.BodyAreas
+import dev.limber.core.body.Mark
+import dev.limber.core.body.MarkRow
+import dev.limber.core.body.Region
+import dev.limber.core.body.Side
+import dev.limber.core.map.MuscleArt
 import dev.limber.data.Pose
+import dev.limber.map.MapScene
+import dev.limber.map.MuscleMapState
+import java.io.File
 import dev.limber.data.SessionCategory
 import dev.limber.session.SessionPhase
 import dev.limber.session.SessionUiState
@@ -55,3 +64,12 @@ fun holdingState(
     progress = progress,
     streakAfter = 5,
 )
+
+/** The real muscle map with left hamstrings tight and the right calf in pain. */
+fun markedMapState(): MuscleMapState {
+    val art = MuscleArt.parse(File("../composeApp/src/commonMain/composeResources/files/muscle_map.json").readText())
+    return MuscleMapState(MapScene.from(art)).apply {
+        setRow(MarkRow("", Mark.TIGHT, BodyAreas.inRegion(Region.HAMSTRINGS, Side.LEFT).map { it.id }), Mark.TIGHT)
+        setRow(MarkRow("", Mark.PAIN, listOf("calf_r")), Mark.PAIN)
+    }
+}

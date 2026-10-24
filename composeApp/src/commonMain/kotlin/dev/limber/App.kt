@@ -28,17 +28,22 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.limber.audio.rememberAudioPlayer
+import dev.limber.core.map.MuscleArt
 import dev.limber.data.YogaRepository
+import dev.limber.map.MapScene
+import dev.limber.map.MuscleMapState
 import dev.limber.navigation.AppNavHost
 import dev.limber.navigation.Credits
 import dev.limber.navigation.Finish
 import dev.limber.navigation.MainMenu
+import dev.limber.navigation.MuscleMapRoute
 import dev.limber.navigation.Practice
 import dev.limber.session.SessionController
 import dev.limber.storage.UserStorage
 import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
+import dev.limber.ui.screens.MuscleMapScreen
 import dev.limber.ui.screens.PracticeScreen
 import dev.limber.ui.theme.DarkColorScheme
 import dev.limber.ui.theme.LimberTheme
@@ -65,12 +70,15 @@ fun App(colorScheme: ColorScheme? = null) {
     var streak by remember { mutableStateOf(0) }
     var completedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var credits by remember { mutableStateOf("") }
+    // Held here, not in the route, so marks survive leaving the map and coming back.
+    var mapState by remember { mutableStateOf<MuscleMapState?>(null) }
 
     LaunchedEffect(Unit) {
         repository.loadAll()
         streak = storage.refreshStreakOnLaunch()
         completedIds = storage.completedCategoryIds()
         credits = Res.readBytes("files/credits.md").decodeToString()
+        mapState = MuscleMapState(MapScene.from(MuscleArt.parse(Res.readBytes("files/muscle_map.json").decodeToString())))
         loaded = true
     }
 
@@ -117,7 +125,13 @@ fun App(colorScheme: ColorScheme? = null) {
                                 navController.navigate(Practice(category.id))
                             },
                             onCreditsClick = { navController.navigate(Credits) },
+                            onMuscleMapClick = { navController.navigate(MuscleMapRoute) },
                         )
+                    }
+
+                    composable<MuscleMapRoute> {
+                        val state = mapState ?: return@composable
+                        MuscleMapScreen(state = state, onBack = { navController.popBackStack() })
                     }
 
                     composable<Credits> {

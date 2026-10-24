@@ -13,3 +13,6 @@ data class Finish(val categoryId: Int)
 
 @Serializable
 object Credits
+
+@Serializable
+object MuscleMapRoute

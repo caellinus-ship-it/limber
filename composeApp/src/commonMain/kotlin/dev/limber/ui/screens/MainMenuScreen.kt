@@ -2,9 +2,11 @@ package dev.limber.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -14,6 +16,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +34,8 @@ import dev.limber.ui.components.PoseCard
 import dev.limber.ui.components.StreakHeader
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.credits
+import limber.composeapp.generated.resources.map_menu_subtitle
+import limber.composeapp.generated.resources.map_menu_title
 import limber.composeapp.generated.resources.section_all_poses
 import limber.composeapp.generated.resources.section_sessions
 import org.jetbrains.compose.resources.stringResource
@@ -41,6 +48,7 @@ fun MainMenuScreen(
     completedCategoryIds: Set<Int>,
     onCategoryClick: (SessionCategory) -> Unit,
     onCreditsClick: () -> Unit = {},
+    onMuscleMapClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val posesById = poses.associateBy { it.id }
@@ -58,6 +66,10 @@ fun MainMenuScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     StreakHeader(streak = streak)
                 }
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                MuscleMapCard(onClick = onMuscleMapClick)
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -129,3 +141,27 @@ private val MAX_CONTENT_WIDTH = 960.dp
 
 // Two rows of stretch cards: square art plus a two-line name.
 private val STRETCH_GRID_HEIGHT = 440.dp
+
+@Composable
+private fun MuscleMapCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(Res.string.map_menu_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.map_menu_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
