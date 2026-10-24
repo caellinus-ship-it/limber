@@ -125,7 +125,7 @@ class ScreenshotTest {
                 category = practiceCategory,
                 poses = practicePoses,
                 state = holdingState(
-                    poseIndex = 2,
+                    poseIndex = 1,
                     secondsRemaining = 12,
                     totalSeconds = 30,
                     sideSwitched = true,

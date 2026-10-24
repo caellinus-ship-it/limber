@@ -176,7 +176,7 @@ private fun IntroBody(
     onSkip: () -> Unit,
 ) {
     val totalSeconds = poses.sumOf { it.baseTime.coerceAtLeast(1) }
-    val firstName = poses.firstOrNull()?.name.orEmpty()
+    val first = poses.firstOrNull()
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -185,10 +185,9 @@ private fun IntroBody(
                 modifier = Modifier.fillMaxSize().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PoseImage(
-                    name = firstName,
-                    modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                )
+                if (first != null) {
+                    PoseImage(pose = first, modifier = Modifier.fillMaxHeight().aspectRatio(1f))
+                }
                 Spacer(Modifier.width(24.dp))
                 Column(
                     modifier = Modifier.weight(1f),
@@ -209,10 +208,9 @@ private fun IntroBody(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                PoseImage(
-                    name = firstName,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                )
+                if (first != null) {
+                    PoseImage(pose = first, modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+                }
                 Spacer(Modifier.height(16.dp))
                 IntroInfo(
                     secondsRemaining = secondsRemaining,
@@ -288,8 +286,10 @@ private fun HoldingBody(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PoseImage(
-                        name = pose.name,
+                        pose = pose,
                         modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                        animate = true,
+                        mirrored = phase.sideSwitched,
                     )
                     Spacer(Modifier.width(24.dp))
                     Column(
@@ -315,8 +315,10 @@ private fun HoldingBody(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     PoseImage(
-                        name = pose.name,
+                        pose = pose,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).aspectRatio(1f),
+                        animate = true,
+                        mirrored = phase.sideSwitched,
                     )
                     Spacer(Modifier.height(8.dp))
                     HoldingInfo(

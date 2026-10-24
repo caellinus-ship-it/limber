@@ -94,7 +94,7 @@ fun CategoryCard(
                             .clip(RoundedCornerShape(8.dp)),
                     ) {
                         PoseImage(
-                            name = pose.name,
+                            pose = pose,
                             modifier = Modifier.size(48.dp),
                         )
                     }

@@ -31,7 +31,7 @@ fun PoseCard(pose: Pose, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PoseImage(
-                name = pose.name,
+                pose = pose,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
             )
             Spacer(Modifier.height(8.dp))

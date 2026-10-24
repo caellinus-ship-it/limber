@@ -3,40 +3,34 @@ package dev.limber.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessibilityNew
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.limber.ui.theme.LocalLimberColors
+import dev.limber.core.stretch.StretchLibrary
+import dev.limber.data.Pose
+import dev.limber.figure.StretchFigure
 
-/**
- * Stand-in for stretch art: a figure glyph in the palette red. YogaBase's pose
- * drawings were removed (their licensing is unclear); the code-drawn figure
- * replaces this in a later plan. The name is announced to screen readers only,
- * since every place this appears already shows the name next to it.
- */
+/** A stretch shown as the figure on a card: still in lists, [animate]d in the player, [mirrored] for the second side. */
 @Composable
 fun PoseImage(
-    name: String,
+    pose: Pose,
     modifier: Modifier = Modifier,
+    animate: Boolean = false,
+    mirrored: Boolean = false,
 ) {
+    val stretch = StretchLibrary.byId(pose.stretchId) ?: return
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .semantics { contentDescription = pose.name },
     ) {
-        Icon(
-            imageVector = Icons.Filled.AccessibilityNew,
-            contentDescription = name,
-            tint = LocalLimberColors.current.bodyHighlight,
-            modifier = Modifier.fillMaxSize(0.55f),
-        )
+        StretchFigure(stretch, Modifier.fillMaxSize().padding(4.dp), animate = animate, mirrored = mirrored)
     }
 }

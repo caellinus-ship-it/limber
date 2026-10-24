@@ -57,7 +57,7 @@ fun PosePreviewStrip(
                     ),
             ) {
                 PoseImage(
-                    name = pose.name,
+                    pose = pose,
                     modifier = Modifier.size(56.dp),
                 )
             }
