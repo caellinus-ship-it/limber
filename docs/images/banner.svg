@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Limber</title>
+  <desc id="desc">Limber wordmark beside a red jointed figure doing a standing side stretch.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161617"/>
+      <stop offset="1" stop-color="#0A0A0B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C54D4D" stop-opacity="0.28"/>
+      <stop offset="0.6" stop-color="#A12C2C" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#A12C2C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E06A6A"/>
+      <stop offset="1" stop-color="#C54D4D"/>
+    </linearGradient>
+    <pattern id="fiber" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#ffffff" stroke-opacity="0.025" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#fiber)"/>
+  <ellipse cx="1000" cy="215" rx="300" ry="230" fill="url(#glow)"/>
+
+  <!-- Wordmark -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="96" y="200" font-size="128" font-weight="800" letter-spacing="-4" fill="url(#word)">Limber</text>
+    <text x="100" y="252" font-size="28" font-weight="500" fill="#E8E8EA">Stretching that starts from how your body feels today.</text>
+    <text x="100" y="292" font-size="20" fill="#B4B4B8">Daily check-in · muscle map · three short routines a day</text>
+
+    <!-- Platform chips -->
+    <g font-size="16" font-weight="600" fill="#F6D4D4">
+      <rect x="100" y="326" width="96" height="34" rx="17" fill="#3D2627"/>
+      <text x="148" y="348" text-anchor="middle">Android</text>
+      <rect x="206" y="326" width="64" height="34" rx="17" fill="#3D2627"/>
+      <text x="238" y="348" text-anchor="middle">iOS</text>
+      <rect x="280" y="326" width="88" height="34" rx="17" fill="#3D2627"/>
+      <text x="324" y="348" text-anchor="middle">macOS</text>
+      <rect x="378" y="326" width="76" height="34" rx="17" fill="#3D2627"/>
+      <text x="416" y="348" text-anchor="middle">Linux</text>
+    </g>
+  </g>
+
+  <!-- Mark legend: tight / sore / pain -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B4B8">
+    <circle cx="1166" cy="320" r="7" fill="#8AC64E"/><text x="1180" y="325">Tight</text>
+    <circle cx="1166" cy="346" r="7" fill="#4EC6C6"/><text x="1180" y="351">Sore</text>
+    <circle cx="1166" cy="372" r="7" fill="#8A4EC6"/><text x="1180" y="377">Pain</text>
+  </g>
+
+  <!-- Ground -->
+  <line x1="880" y1="376" x2="1120" y2="376" stroke="#3A3A3D" stroke-width="2"/>
+
+  <!-- Figure: front-facing standing side bend. Each limb is an outlined capsule; the far-side limbs are darker. -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- left leg (darker) -->
+    <polyline points="986,254 976,312 966,364" stroke="#3A0906" stroke-width="30"/>
+    <polyline points="986,254 976,312 966,364" stroke="#A12C2C" stroke-width="23"/>
+    <line x1="966" y1="368" x2="940" y2="371" stroke="#3A0906" stroke-width="15"/>
+    <line x1="966" y1="368" x2="940" y2="371" stroke="#A12C2C" stroke-width="9"/>
+    <!-- right leg -->
+    <polyline points="1014,254 1024,312 1034,364" stroke="#3A0906" stroke-width="30"/>
+    <polyline points="1014,254 1024,312 1034,364" stroke="#C54D4D" stroke-width="23"/>
+    <line x1="1034" y1="368" x2="1060" y2="371" stroke="#3A0906" stroke-width="15"/>
+    <line x1="1034" y1="368" x2="1060" y2="371" stroke="#C54D4D" stroke-width="9"/>
+    <!-- left arm, hanging down the bending side (darker) -->
+    <polyline points="970,176 950,226 944,276" stroke="#3A0906" stroke-width="26"/>
+    <polyline points="970,176 950,226 944,276" stroke="#A12C2C" stroke-width="19"/>
+    <!-- torso, curving into the bend -->
+    <path d="M1000,252 Q1006,206 982,166" stroke="#3A0906" stroke-width="42"/>
+    <path d="M1000,252 Q1006,206 982,166" stroke="#C54D4D" stroke-width="35"/>
+    <!-- right arm, reaching up and over the head -->
+    <polyline points="998,174 1010,104 952,62" stroke="#3A0906" stroke-width="26"/>
+    <polyline points="998,174 1010,104 952,62" stroke="#C54D4D" stroke-width="19"/>
+  </g>
+  <!-- head -->
+  <circle cx="964" cy="130" r="25" fill="#C54D4D" stroke="#3A0906" stroke-width="3.5"/>
+
+  <!-- stretch cue: dashed arc along the lengthening side -->
+  <path d="M1046,262 Q1060,180 1036,96" fill="none" stroke="#F6D4D4" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round"/>
+</svg>

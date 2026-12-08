@@ -1,13 +1,15 @@
 package dev.limber.data
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-
-@Serializable
+/**
+ * The session player's view of one stretch, built from the stretch library by
+ * [StretchRepository]. [baseTime] covers both sides of a two-sided stretch.
+ * Kept until the routine plan rebuilds the player around library stretches directly.
+ */
 data class Pose(
     val id: Int,
+    val stretchId: String,
     val name: String,
     val description: String,
-    @SerialName("base_time") val baseTime: Int,
-    @SerialName("has_two_sides") val hasTwoSides: Boolean,
+    val baseTime: Int,
+    val hasTwoSides: Boolean,
 )

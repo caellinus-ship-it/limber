@@ -1,12 +1,9 @@
 package dev.limber.data
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-
-@Serializable
+/** A routine as the session player sees it: a name, a line about it, and its stretches in order. */
 data class SessionCategory(
     val id: Int,
-    @SerialName("category_name") val categoryName: String,
-    @SerialName("category_description") val categoryDescription: String,
+    val categoryName: String,
+    val categoryDescription: String,
     val poses: List<Int>,
 )

@@ -12,8 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,15 +21,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import dev.limber.core.profile.Profile
 import dev.limber.profile.ProfileSection
 import dev.limber.ui.components.BackIcon
+import dev.limber.ui.components.SectionHeader
 import dev.limber.ui.profile.FORM_MAX_WIDTH
+import dev.limber.ui.profile.ProfileCard
+import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back
 import limber.composeapp.generated.resources.section_about
@@ -67,15 +64,10 @@ fun SettingsScreen(profile: Profile, thisYear: Int, onBack: () -> Unit, onOpen: 
         )
         Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
-                modifier = Modifier.widthIn(max = FORM_MAX_WIDTH).fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.widthIn(max = FORM_MAX_WIDTH).fillMaxWidth().padding(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                Text(
-                    stringResource(Res.string.settings_profile),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
+                SectionHeader(stringResource(Res.string.settings_profile))
                 for (section in ProfileSection.entries) {
                     SettingsRow(
                         title = stringResource(section.label()),
@@ -90,15 +82,10 @@ fun SettingsScreen(profile: Profile, thisYear: Int, onBack: () -> Unit, onOpen: 
 
 @Composable
 private fun SettingsRow(title: String, summary: String, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        // A clickable Card has no role of its own; screen readers should announce a button.
-        modifier = Modifier.semantics { role = Role.Button },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    ProfileCard(onClick = onClick) {
+        Row(modifier = Modifier.fillMaxWidth().padding(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,

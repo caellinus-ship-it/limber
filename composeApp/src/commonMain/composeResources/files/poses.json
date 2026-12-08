@@ -1,5 +1,0 @@
-[
-  {"id": 1, "name": "Standing hamstring stretch", "description": "Heel on a low step, leg straight. Hinge forward from the hips until you feel the back of your thigh.", "base_time": 30, "has_two_sides": true},
-  {"id": 2, "name": "Doorway chest stretch", "description": "Forearms on the door frame at shoulder height. Step one foot through until your chest opens.", "base_time": 30, "has_two_sides": false},
-  {"id": 3, "name": "Kneeling hip flexor stretch", "description": "One knee down, other foot forward. Tuck your hips under and shift forward gently.", "base_time": 30, "has_two_sides": true}
-]

@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +29,7 @@ import dev.limber.core.profile.Profile
 import dev.limber.map.MapScene
 import dev.limber.profile.OnboardingState
 import dev.limber.profile.ProfileSection
+import dev.limber.ui.components.SessionProgressBar
 import dev.limber.ui.profile.FORM_MAX_WIDTH
 import dev.limber.ui.profile.InjuryEditor
 import dev.limber.ui.profile.ProfileSectionContent
@@ -76,10 +76,9 @@ fun OnboardingScreen(state: OnboardingState, scene: MapScene?, onFinish: (Profil
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { state.step.number / OnboardingStep.COUNT.toFloat() },
-                    modifier = Modifier.fillMaxWidth(),
-                    drawStopIndicator = {},
+                SessionProgressBar(
+                    progress = state.step.number / OnboardingStep.COUNT.toFloat(),
+                    modifier = Modifier.fillMaxWidth().height(6.dp),
                 )
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(section.title()), style = MaterialTheme.typography.headlineMedium)

@@ -1,5 +1,6 @@
 package dev.limber.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -12,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.limber.core.theme.Palette
 
@@ -54,7 +56,7 @@ internal val LightColorScheme = lightColorScheme(
 )
 
 // Every role is set explicitly: anything left out falls back to Material's baseline purple.
-// Surfaces are neutral greys; tinted roles stay in the sinew-red family.
+// Surfaces are warm charcoal, a breath of red in the grey; tinted roles stay in the sinew-red family.
 internal val DarkColorScheme = darkColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
@@ -69,115 +71,68 @@ internal val DarkColorScheme = darkColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = PrimaryContainer,
     onTertiaryContainer = OnPrimaryContainer,
-    background = Color(0xFF0F0F10),
-    onBackground = Color(0xFFE8E8EA),
-    surface = Color(0xFF0F0F10),
-    onSurface = Color(0xFFE8E8EA),
-    surfaceVariant = Color(0xFF252527),
-    onSurfaceVariant = Color(0xFFB4B4B8),
+    background = Color(0xFF110E0E),
+    onBackground = Color(0xFFF0EBEA),
+    surface = Color(0xFF110E0E),
+    onSurface = Color(0xFFF0EBEA),
+    surfaceVariant = Color(0xFF282323),
+    onSurfaceVariant = Color(0xFFBDB5B4),
     surfaceTint = Primary,
-    surfaceContainerLowest = Color(0xFF0A0A0B),
-    surfaceContainerLow = Color(0xFF161617),
-    surfaceContainer = Color(0xFF1C1C1E),
-    surfaceContainerHigh = Color(0xFF252527),
-    surfaceContainerHighest = Color(0xFF2E2E31),
-    outline = Color(0xFF8A8A8F),
-    outlineVariant = Color(0xFF3A3A3D),
+    surfaceContainerLowest = Color(0xFF0B0909),
+    surfaceContainerLow = Color(0xFF171313),
+    surfaceContainer = Color(0xFF1D1919),
+    surfaceContainerHigh = Color(0xFF262121),
+    surfaceContainerHighest = Color(0xFF312B2B),
+    outline = Color(0xFF8F8685),
+    outlineVariant = Color(0xFF3E3636),
     error = ErrorRed,
     onError = Color.White,
 )
 
+// One family, weight and size doing the work. Big numbers use tabular figures (see [TimerStyle]) so
+// a ticking clock doesn't jitter; headlines are drawn a little tighter, body text a little looser.
+private fun style(weight: Int, size: Int, line: Int, tracking: Float = 0f) = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = FontWeight(weight),
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.sp,
+)
+
 private val AppTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W100,
-        fontSize = 57.sp,
-        lineHeight = 64.sp,
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W100,
-        fontSize = 45.sp,
-        lineHeight = 52.sp,
-    ),
-    displaySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.W500,
-        fontSize = 36.sp,
-        lineHeight = 44.sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W700,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W700,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W700,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W700,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W500,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W500,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.W700,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W200,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W500,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W800,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W500,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.W500,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-    ),
+    displayLarge = style(300, 57, 64, -0.5f),
+    displayMedium = style(300, 45, 52, -0.25f),
+    displaySmall = style(500, 36, 44),
+    headlineLarge = style(700, 32, 40, -0.5f),
+    headlineMedium = style(700, 28, 36, -0.25f),
+    headlineSmall = style(700, 24, 32, -0.25f),
+    titleLarge = style(700, 22, 28, -0.15f),
+    titleMedium = style(600, 16, 24, 0.1f),
+    titleSmall = style(600, 14, 20, 0.1f),
+    bodyLarge = style(400, 16, 24, 0.15f),
+    bodyMedium = style(400, 14, 20, 0.2f),
+    bodySmall = style(400, 12, 16, 0.3f),
+    labelLarge = style(600, 14, 20, 0.2f),
+    labelMedium = style(600, 12, 16, 0.4f),
+    labelSmall = style(600, 11, 16, 0.5f),
+)
+
+/** The session clock: big, bold and tabular, so digits keep their place as they tick. */
+val TimerStyle = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = FontWeight.W700,
+    fontSize = 64.sp,
+    lineHeight = 68.sp,
+    letterSpacing = (-1).sp,
+    fontFeatureSettings = "tnum",
+)
+
+private val AppShapes = androidx.compose.material3.Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = Shapes.small,
+    medium = Shapes.medium,
+    large = Shapes.large,
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -189,6 +144,7 @@ fun LimberTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AppTypography,
+            shapes = AppShapes,
             content = content,
         )
     }

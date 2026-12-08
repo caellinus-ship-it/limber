@@ -7,6 +7,7 @@ import dev.limber.core.body.Region
 import dev.limber.core.body.Side
 import dev.limber.core.map.MuscleArt
 import dev.limber.data.Pose
+import dev.limber.data.StretchRepository
 import dev.limber.map.MapScene
 import dev.limber.map.MuscleMapState
 import java.io.File
@@ -14,20 +15,11 @@ import dev.limber.data.SessionCategory
 import dev.limber.session.SessionPhase
 import dev.limber.session.SessionUiState
 
-val samplePoses: List<Pose> = listOf(
-    Pose(1, "Standing hamstring stretch", "Heel on a low step, leg straight.", baseTime = 30, hasTwoSides = true),
-    Pose(2, "Doorway chest stretch", "Forearms on the door frame at shoulder height.", baseTime = 30, hasTwoSides = false),
-    Pose(3, "Kneeling hip flexor stretch", "One knee down, other foot forward.", baseTime = 30, hasTwoSides = true),
-)
+private val repository = StretchRepository()
 
-val sampleCategories: List<SessionCategory> = listOf(
-    SessionCategory(
-        id = 1,
-        categoryName = "Placeholder routine",
-        categoryDescription = "Three stretches to check the player works. Real routines arrive in a later plan.",
-        poses = listOf(1, 2, 3),
-    ),
-)
+val samplePoses: List<Pose> = repository.poses()
+
+val sampleCategories: List<SessionCategory> = repository.categories()
 
 val practiceCategory: SessionCategory = sampleCategories[0]
 val practicePoses: List<Pose> =

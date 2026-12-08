@@ -13,15 +13,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -62,6 +59,8 @@ import dev.limber.profile.BasicsForm
 import dev.limber.profile.ProfileDraft
 import dev.limber.profile.ProfileSection
 import dev.limber.ui.theme.LocalLimberColors
+import dev.limber.ui.theme.Shapes
+import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.age
 import limber.composeapp.generated.resources.bands_details
@@ -266,8 +265,8 @@ fun InjuriesSection(injuries: List<Injury>, onAdd: (() -> Unit)?, onEdit: (Injur
 @Composable
 private fun InjuryCard(injury: Injury, onClick: () -> Unit, onDelete: () -> Unit) {
     val colors = LocalLimberColors.current
-    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(start = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    ProfileCard(onClick = onClick) {
+        Row(modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, top = Spacing.m, bottom = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     injury.areaLabels().joinToString(", ").ifEmpty { stringResource(Res.string.injury_no_area) },
@@ -295,7 +294,7 @@ private fun InjuryCard(injury: Injury, onClick: () -> Unit, onDelete: () -> Unit
 @Composable
 private fun Tag(text: String, accent: Color? = null) {
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = Shapes.pill,
         color = accent?.copy(alpha = 0.45f) ?: MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Text(
@@ -336,11 +335,12 @@ private fun GroupHeader(text: String) {
 @Composable
 private fun DetailsCard(title: StringResource, content: @Composable () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        shape = Shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = cardBorder(),
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.s),
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             content()
         }
