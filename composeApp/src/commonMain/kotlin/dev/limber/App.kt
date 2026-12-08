@@ -59,6 +59,7 @@ import dev.limber.profile.OnboardingState
 import dev.limber.profile.ProfileDraft
 import dev.limber.profile.ProfileSection
 import dev.limber.session.SessionController
+import dev.limber.session.SessionPhase
 import dev.limber.storage.UserStorage
 import dev.limber.storage.todayLocal
 import dev.limber.ui.screens.CreditsScreen
@@ -69,6 +70,7 @@ import dev.limber.ui.screens.OnboardingScreen
 import dev.limber.ui.screens.PracticeScreen
 import dev.limber.ui.screens.ProfileSectionScreen
 import dev.limber.ui.screens.SettingsScreen
+import dev.limber.ui.screens.minutesFor
 import dev.limber.ui.theme.DarkColorScheme
 import dev.limber.ui.theme.LimberTheme
 import kotlinx.coroutines.CancellationException
@@ -92,16 +94,33 @@ fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) 
     val storage = remember { UserStorage() }
     val audioPlayer = rememberAudioPlayer()
     val navController = rememberNavController()
+    var streak by remember { mutableStateOf(0) }
+    var doneToday by remember { mutableStateOf(false) }
+    var completedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
+
+    // Re-read on launch, after a routine and on every return to the app, so a new day resets the
+    // menu's ticks and a lapsed streak shows as lapsed even if the app stayed open overnight.
+    fun refreshProgress() {
+        streak = storage.refreshStreakOnLaunch()
+        doneToday = storage.doneToday()
+        completedIds = storage.completedToday()
+    }
     val controller = remember(navController) {
-        SessionController(repository, storage, audioPlayer, navController)
+        SessionController(
+            repository,
+            storage,
+            audioPlayer,
+            onFinished = { categoryId ->
+                refreshProgress()
+                navController.navigate(Finish(categoryId)) { popUpTo(MainMenu) { inclusive = false } }
+            },
+        )
     }
     DisposableEffect(controller) {
         onDispose { controller.dispose() }
     }
 
     var loaded by rememberSaveable { mutableStateOf(false) }
-    var streak by remember { mutableStateOf(0) }
-    var completedIds by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var credits by remember { mutableStateOf("") }
     // Held here, not in the route, so marks survive leaving the map and coming back.
     var mapState by remember { mutableStateOf<MuscleMapState?>(null) }
@@ -137,8 +156,7 @@ fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) 
     }
 
     LaunchedEffect(Unit) {
-        streak = storage.refreshStreakOnLaunch()
-        completedIds = storage.completedCategoryIds()
+        refreshProgress()
         credits = Res.readBytes("files/credits.md").decodeToString()
         loaded = true
     }
@@ -169,8 +187,9 @@ fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) 
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
                     val state = controller.state.value
-                    if (state != null && !state.paused) controller.togglePause()
+                    if (state != null && !state.paused && state.phase !is SessionPhase.Finished) controller.togglePause()
                 }
+                Lifecycle.Event.ON_RESUME -> refreshProgress()
                 else -> {}
             }
         }
@@ -245,6 +264,7 @@ fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) 
                     composable<MainMenu> {
                         MainMenuScreen(
                             streak = streak,
+                            doneToday = doneToday,
                             categories = repository.categories(),
                             poses = repository.poses(),
                             completedCategoryIds = completedIds,
@@ -291,20 +311,21 @@ fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) 
                                 controller.cancel()
                                 navController.popBackStack()
                             },
-                            onFinished = {
-                                // SessionController handles navigation; refresh local state here.
-                                streak = storage.getStreak()
-                                completedIds = storage.completedCategoryIds()
-                            },
+                            onNext = { controller.next() },
+                            onPrevious = { controller.previous() },
+                            onJumpTo = { controller.jumpTo(it) },
                         )
                     }
 
                     composable<Finish> { backStackEntry ->
                         val route: Finish = backStackEntry.toRoute()
                         val category = repository.categoryById(route.categoryId) ?: return@composable
+                        val finishedPoses = repository.posesForCategory(category)
                         FinishScreen(
                             category = category,
                             streak = streak,
+                            stretchCount = finishedPoses.size,
+                            minutes = minutesFor(finishedPoses),
                             onRestart = {
                                 controller.startSession(category)
                                 navController.navigate(Practice(category.id)) {

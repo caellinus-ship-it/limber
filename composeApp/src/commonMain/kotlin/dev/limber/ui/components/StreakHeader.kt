@@ -27,13 +27,15 @@ import dev.limber.ui.theme.Shapes
 import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.streak_days
+import limber.composeapp.generated.resources.streak_done_today
 import limber.composeapp.generated.resources.streak_header
+import limber.composeapp.generated.resources.streak_keep_going
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The streak as a hero banner: red gradient, a flame, the count large. Read as one line. */
 @Composable
-fun StreakHeader(streak: Int, modifier: Modifier = Modifier) {
+fun StreakHeader(streak: Int, modifier: Modifier = Modifier, doneToday: Boolean? = null) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -58,6 +60,13 @@ fun StreakHeader(streak: Int, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.headlineMedium,
                     color = Color.White,
                 )
+                if (doneToday != null) {
+                    Text(
+                        text = stringResource(if (doneToday) Res.string.streak_done_today else Res.string.streak_keep_going),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                }
             }
             Box(
                 modifier = Modifier

@@ -52,7 +52,10 @@ import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back_to_menu
 import limber.composeapp.generated.resources.great_job
+import limber.composeapp.generated.resources.minutes_short
+import limber.composeapp.generated.resources.pose_count
 import limber.composeapp.generated.resources.restart_session
+import limber.composeapp.generated.resources.routine_summary
 import limber.composeapp.generated.resources.streak_days
 import limber.composeapp.generated.resources.streak_header
 import org.jetbrains.compose.resources.pluralStringResource
@@ -64,6 +67,8 @@ fun FinishScreen(
     streak: Int,
     onRestart: () -> Unit,
     onBackToMenu: () -> Unit,
+    stretchCount: Int? = null,
+    minutes: Int? = null,
 ) {
     val entrance = rememberEntrance()
     Box(
@@ -87,8 +92,21 @@ fun FinishScreen(
                 modifier = Modifier.staggeredEntrance(entrance, 1).semantics { heading() },
             )
             Spacer(Modifier.height(Spacing.s))
+            val summary = if (stretchCount != null && minutes != null) {
+                stringResource(
+                    Res.string.routine_summary,
+                    category.categoryName,
+                    stringResource(
+                        Res.string.routine_summary,
+                        pluralStringResource(Res.plurals.pose_count, stretchCount, stretchCount),
+                        pluralStringResource(Res.plurals.minutes_short, minutes, minutes),
+                    ),
+                )
+            } else {
+                category.categoryName
+            }
             Text(
-                text = category.categoryName,
+                text = summary,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

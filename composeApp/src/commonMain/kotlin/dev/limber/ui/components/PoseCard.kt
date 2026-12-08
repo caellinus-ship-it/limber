@@ -3,6 +3,7 @@ package dev.limber.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,14 +23,19 @@ import dev.limber.data.Pose
 import dev.limber.ui.theme.Brushes
 import dev.limber.ui.theme.Shapes
 import dev.limber.ui.theme.Spacing
+import limber.composeapp.generated.resources.Res
+import limber.composeapp.generated.resources.stretch_details
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PoseCard(pose: Pose, modifier: Modifier = Modifier) {
+fun PoseCard(pose: Pose, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
+    val label = stringResource(Res.string.stretch_details, pose.name)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(Shapes.large)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = label, onClick = onClick) else Modifier)
             .background(Brushes.card(colors.surfaceContainer, colors.surfaceContainerLow))
             .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)), Shapes.large)
             .padding(Spacing.s),

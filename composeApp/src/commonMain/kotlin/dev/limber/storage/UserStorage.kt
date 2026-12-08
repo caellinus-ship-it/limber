@@ -28,6 +28,7 @@ class UserStorage(private val settings: Settings = Settings()) {
         runCatching { LocalDate.parse(it) }.getOrNull()
     }
 
+    /** Chimes in the session player. Stored under its old "voice" key so the choice carries over. */
     fun voiceEnabled(): Boolean = settings.getBoolean(KEY_VOICE_ENABLED, true)
     fun setVoiceEnabled(enabled: Boolean) = settings.putBoolean(KEY_VOICE_ENABLED, enabled)
 
@@ -47,8 +48,20 @@ class UserStorage(private val settings: Settings = Settings()) {
         settings.putInt(KEY_STREAK, newStreak)
         settings.putString(KEY_LAST_COMPLETED_DATE, today.toString())
         markCategoryCompleted(categoryId)
+        settings.putString(KEY_COMPLETED_TODAY, "$today:" + (completedToday(today) + categoryId).sorted().joinToString(","))
         return SessionCompletionResult(newStreak)
     }
+
+    /** The routines finished on [today]; a new day starts empty, so the menu's ticks reset each morning. */
+    fun completedToday(today: LocalDate = todayLocal()): Set<Int> {
+        val stored = settings.getStringOrNull(KEY_COMPLETED_TODAY) ?: return emptySet()
+        val date = stored.substringBefore(':', missingDelimiterValue = "")
+        if (date != today.toString()) return emptySet()
+        return stored.substringAfter(':').split(",").mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    /** True once any routine was finished on [today]: the streak is safe for the day. */
+    fun doneToday(today: LocalDate = todayLocal()): Boolean = getLastCompletedDate() == today
 
     /**
      * Returns the streak if it's still valid (last completion was today or yesterday),
@@ -76,6 +89,7 @@ class UserStorage(private val settings: Settings = Settings()) {
         const val KEY_STREAK = "streak"
         const val KEY_LAST_COMPLETED_DATE = "last_completed_date"
         const val KEY_VOICE_ENABLED = "voice_enabled"
+        const val KEY_COMPLETED_TODAY = "completed_today"
     }
 }
 

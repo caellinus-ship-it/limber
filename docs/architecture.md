@@ -39,15 +39,15 @@ Plain Kotlin with no Compose dependency, so it's fast to test and has a coverage
 
 | Package | Holds |
 |---|---|
-| `ui/screens` | Main menu, muscle map, practice (session player), finish and credits |
+| `ui/screens` | Main menu, muscle map, practice (session player), finish, credits, onboarding and settings |
 | `ui/components` | Cards, the streak header, pose previews and strips |
 | `ui/theme` | The Material 3 color scheme built from `core`'s palette (dark by default) |
 | `map` | `MuscleMapCanvas` draws the fiber-textured map, and `MuscleMapState` holds marking and zoom |
-| `session` | `SessionController` runs a routine as a phase machine (idle, intro, holding each pose and its second side, finished) and exposes `SessionUiState` |
+| `session` | `SessionController` runs a routine as a phase machine (idle, intro, holding each pose and its second side, finished) and exposes `SessionUiState`. Pause stops the clock at once; next, previous and jump-to move between stretches; `onFinished` hands navigation back to `App` |
 | `data` | Poses, session categories and the repository that serves them |
 | `navigation` | `Screen` destinations and `AppNavHost` |
 | `storage` | `UserStorage` for completed routines, the streak and settings |
-| `audio` | An `expect`/`actual` `AudioPlayer` per platform |
+| `audio` | An `expect`/`actual` `AudioPlayer` per platform, and `Chimes`: short synthesized WAV cues for stretch start, side switch and finish, so no audio files ship |
 
 Platform source sets: `androidMain`, `iosMain`, `desktopMain`, plus `nonIosMain` for code shared by the JVM targets (Android and desktop).
 

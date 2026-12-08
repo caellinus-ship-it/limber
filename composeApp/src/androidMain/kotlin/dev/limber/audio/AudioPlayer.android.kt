@@ -25,7 +25,9 @@ class AndroidAudioPlayer(private val context: Context) : AudioPlayer {
     override fun play(data: ByteArray, loop: Boolean) {
         stop()
         try {
-            val file = File.createTempFile("limber_audio", ".mp3", context.cacheDir)
+            // The chimes are WAV; name the file to match so every MediaPlayer picks the right decoder.
+            val isWav = data.size > 4 && data.decodeToString(0, 4) == "RIFF"
+            val file = File.createTempFile("limber_audio", if (isWav) ".wav" else ".mp3", context.cacheDir)
             file.writeBytes(data)
             tempFile = file
             mediaPlayer = MediaPlayer().apply {

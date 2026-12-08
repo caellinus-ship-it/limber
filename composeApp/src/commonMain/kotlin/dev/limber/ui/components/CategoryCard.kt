@@ -36,7 +36,9 @@ import dev.limber.ui.theme.Shapes
 import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.completed
+import limber.composeapp.generated.resources.minutes_short
 import limber.composeapp.generated.resources.pose_count
+import limber.composeapp.generated.resources.routine_summary
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,6 +48,7 @@ fun CategoryCard(
     poses: List<Pose>,
     completed: Boolean,
     onClick: () -> Unit,
+    minutes: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -97,7 +100,7 @@ fun CategoryCard(
                         PoseImage(pose = pose, modifier = Modifier.size(THUMBNAIL), shape = Shapes.small)
                     }
                 }
-                CountChip(poses.size)
+                CountChip(poses.size, minutes)
             }
         }
     }
@@ -122,7 +125,7 @@ private fun CompletedBadge() {
 }
 
 @Composable
-private fun CountChip(count: Int) {
+private fun CountChip(count: Int, minutes: Int?) {
     Row(
         modifier = Modifier
             .clip(Shapes.pill)
@@ -132,7 +135,9 @@ private fun CountChip(count: Int) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Text(
-            text = pluralStringResource(Res.plurals.pose_count, count, count),
+            text = pluralStringResource(Res.plurals.pose_count, count, count).let { stretches ->
+                if (minutes == null) stretches else stringResource(Res.string.routine_summary, stretches, pluralStringResource(Res.plurals.minutes_short, minutes, minutes))
+            },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
