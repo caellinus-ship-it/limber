@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.spotless)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -50,6 +51,7 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.compose.ui.tooling.preview)
+            implementation(libs.sqldelight.android.driver)
         }
         commonMain.dependencies {
             implementation(project(":core"))
@@ -68,6 +70,10 @@ kotlin {
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.no.arg)
             implementation(libs.navigation.compose)
+            implementation(libs.sqldelight.runtime)
+        }
+        iosMain.dependencies {
+            implementation(libs.sqldelight.native.driver)
         }
         val desktopTest by getting {
             dependencies {
@@ -79,6 +85,7 @@ kotlin {
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.sqldelight.sqlite.driver)
         }
     }
 }
@@ -99,6 +106,14 @@ compose.desktop {
                 iconFile.set(project.file("icon.png"))
                 modules("jdk.security.auth")
             }
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        create("LimberDatabase") {
+            packageName.set("dev.limber.db")
         }
     }
 }

@@ -1,0 +1,70 @@
+-- The person's profile (plan 3). One device-local row plus child tables.
+-- Option ids are the stable ids from dev.limber.core.profile; unknown ones are skipped on load.
+
+CREATE TABLE profile (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    units TEXT NOT NULL,
+    height_cm INTEGER,
+    weight_kg REAL,
+    birth_year INTEGER,
+    sex TEXT,
+    roller_length TEXT,
+    roller_diameter TEXT,
+    roller_density TEXT
+);
+
+-- kind: activity | equipment | goal | band_style | band_level
+CREATE TABLE profile_choice (
+    kind TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (kind, value)
+);
+
+CREATE TABLE injury (
+    id TEXT NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL,
+    note TEXT NOT NULL,
+    current INTEGER AS kotlin.Boolean NOT NULL,
+    surgery INTEGER AS kotlin.Boolean NOT NULL,
+    avoid INTEGER AS kotlin.Boolean NOT NULL
+);
+
+CREATE TABLE injury_area (
+    injury_id TEXT NOT NULL,
+    area_id TEXT NOT NULL,
+    PRIMARY KEY (injury_id, area_id)
+);
+
+selectProfile:
+SELECT * FROM profile WHERE id = 1;
+
+upsertProfile:
+INSERT OR REPLACE INTO profile (id, units, height_cm, weight_kg, birth_year, sex, roller_length, roller_diameter, roller_density)
+VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectChoices:
+SELECT kind, value FROM profile_choice;
+
+insertChoice:
+INSERT OR IGNORE INTO profile_choice (kind, value) VALUES (?, ?);
+
+deleteChoices:
+DELETE FROM profile_choice;
+
+selectInjuries:
+SELECT * FROM injury ORDER BY position;
+
+insertInjury:
+INSERT INTO injury (id, position, note, current, surgery, avoid) VALUES (?, ?, ?, ?, ?, ?);
+
+deleteInjuries:
+DELETE FROM injury;
+
+selectInjuryAreas:
+SELECT injury_id, area_id FROM injury_area;
+
+insertInjuryArea:
+INSERT OR IGNORE INTO injury_area (injury_id, area_id) VALUES (?, ?);
+
+deleteInjuryAreas:
+DELETE FROM injury_area;
