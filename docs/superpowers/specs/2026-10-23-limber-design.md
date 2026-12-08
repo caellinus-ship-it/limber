@@ -115,7 +115,7 @@ It runs once, in the morning, and sets all three routines for that day. The day 
 **Step 2: muscle map.** The person marks muscles **tight, sore or pain**.
 - *(My call:)* test-pose results pre-fill suggestions on the map (a tight toe touch suggests the hamstrings and calves), which the person confirms or clears.
 - Front and back views side by side, with pan and zoom: scroll or pinch, drag, double-tap, +/− buttons, and quick jumps (Front, Back, Legs, Shoulders).
-- **Zoomed out, a tap marks a whole area** ("Hamstrings (left)"). **Past about 2.5× zoom, a tap marks a single muscle** ("Hamstring (inner) (left)").
+- **Zoomed out, a tap marks a whole area** ("Hamstrings (left)"). **Past about 2.5× zoom, a tap marks a single muscle** ("Hamstring (inner, left)").
 - Tapping a muscle cycles tight → sore → pain → clear. The **"Marked today"** list below the map shows each marked area with **Tight / Sore / Pain / ✕ buttons**, so changing a mark never means tapping the muscle several times.
 - Left and right are separate everywhere.
 - **Areas the source art doesn't have but stretching needs:** lower back, hip flexors, lower calf, bottom of the foot. Add them as extra tappable areas (overlay shapes) at the right spots.

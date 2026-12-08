@@ -57,12 +57,19 @@ class MarksTest {
     }
 
     @Test
+    fun bracketedRegionNameTakesTheSideInsideItsBrackets() {
+        val quadsL = BodyAreas.inRegion(Region.QUADS, Side.LEFT).map { it.id }
+        val rows = Marks().set(quadsL, Mark.PAIN).rows()
+        assertEquals(listOf("Quads (front of thigh, left)"), rows.map { it.label })
+    }
+
+    @Test
     fun mixedRegionListsAreas() {
         val rows = Marks().set(listOf(outerL.id), Mark.TIGHT).set(listOf(innerL.id), Mark.SORE).rows()
         assertEquals(
             listOf(
-                MarkRow("Hamstring (outer) (left)", Mark.TIGHT, listOf(outerL.id)),
-                MarkRow("Hamstring (inner) (left)", Mark.SORE, listOf(innerL.id)),
+                MarkRow("Hamstring (outer, left)", Mark.TIGHT, listOf(outerL.id)),
+                MarkRow("Hamstring (inner, left)", Mark.SORE, listOf(innerL.id)),
             ),
             rows,
         )

@@ -63,6 +63,8 @@ class BodyAreasTest {
     @Test
     fun labelsCarrySide() {
         assertEquals("Calf (right)", assertNotNull(BodyAreas.byId("calf_r")).label)
+        assertEquals("Biceps (inner, right)", assertNotNull(BodyAreas.byId("biceps_inner_r")).label)
+        assertEquals("Abs", assertNotNull(BodyAreas.byId("abs")).label)
     }
 
     @Test
