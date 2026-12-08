@@ -99,6 +99,8 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             packageName = "Limber"
             packageVersion = libs.versions.appVersion.get()
+            // The SQLite driver needs JDBC, which the trimmed runtime leaves out.
+            modules("java.sql")
 
             macOS {
                 iconFile.set(project.file("icon.icns"))
