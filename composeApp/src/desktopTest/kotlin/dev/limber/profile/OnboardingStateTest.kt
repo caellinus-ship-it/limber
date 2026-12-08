@@ -55,4 +55,26 @@ class OnboardingStateTest {
         state.back()
         assertEquals(OnboardingStep.WELCOME, state.step)
     }
+
+    @Test
+    fun systemBackClosesTheInjuryEditorFirst() {
+        val state = state()
+        repeat(4) { state.next() }
+        state.draft.editInjury(null, dev.limber.map.testScene)
+        assertTrue(state.canHandleBack)
+        assertTrue(state.handleBack())
+        assertEquals(null, state.draft.injuryEditor)
+        assertEquals(OnboardingStep.INJURIES, state.step)
+    }
+
+    @Test
+    fun systemBackStepsBackUntilTheWelcome() {
+        val state = state()
+        assertFalse(state.canHandleBack)
+        assertFalse(state.handleBack())
+        state.next()
+        assertTrue(state.canHandleBack)
+        assertTrue(state.handleBack())
+        assertEquals(OnboardingStep.WELCOME, state.step)
+    }
 }

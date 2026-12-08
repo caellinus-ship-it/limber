@@ -20,7 +20,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import dev.limber.core.profile.Profile
 import dev.limber.map.MapScene
@@ -42,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
  * Edits one part of the saved profile from Settings. Save hands back the whole
  * profile with only this part changed; Back discards the edits.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ProfileSectionScreen(
     section: ProfileSection,
@@ -55,6 +57,8 @@ fun ProfileSectionScreen(
     val draft = remember(profile) { ProfileDraft(profile) }
     val form = remember(profile) { BasicsForm(profile.basics, profile.units, thisYear) }
     val editor = draft.injuryEditor
+    // System Back closes the injury editor rather than dropping every edit in this section.
+    BackHandler(enabled = editor != null) { draft.cancelInjury() }
     if (editor != null) {
         InjuryEditor(editor, onSave = { draft.saveInjury() }, onCancel = draft::cancelInjury)
         return

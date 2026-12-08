@@ -136,4 +136,8 @@
     <string name="settings_profile">Your profile</string>
     <string name="settings_not_set">Not set</string>
     <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="try_again">Try again</string>
+    <string name="profile_save_failed">Couldn't save your profile. Nothing was lost on screen; please try again.</string>
+    <string name="profile_load_failed">Couldn't open your saved profile. Your answers are still on this device.</string>
 </resources>

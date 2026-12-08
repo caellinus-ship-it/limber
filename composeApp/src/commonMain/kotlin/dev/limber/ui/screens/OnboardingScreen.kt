@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.limber.core.profile.OnboardingStep
@@ -49,9 +51,12 @@ import org.jetbrains.compose.resources.stringResource
  * null while it is still loading (adding an injury waits for it). [onFinish]
  * gets the finished profile; [onSkip] means "set nothing up".
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun OnboardingScreen(state: OnboardingState, scene: MapScene?, onFinish: (Profile) -> Unit, onSkip: () -> Unit) {
     val draft = state.draft
+    // System Back (Android back, Esc on desktop) steps back instead of leaving setup and losing it.
+    BackHandler(enabled = state.canHandleBack) { state.handleBack() }
     val editor = draft.injuryEditor
     if (editor != null) {
         InjuryEditor(editor, onSave = { draft.saveInjury() }, onCancel = draft::cancelInjury)

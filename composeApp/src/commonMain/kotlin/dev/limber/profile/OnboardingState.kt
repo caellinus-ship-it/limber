@@ -26,6 +26,22 @@ class OnboardingState(val draft: ProfileDraft, thisYear: Int) {
         return true
     }
 
+    /** True when system Back has something to undo here (otherwise it leaves the app, as on the welcome). */
+    val canHandleBack: Boolean get() = draft.injuryEditor != null || step.previous != null
+
+    /** System Back: closes the injury editor first, then steps back. False when there was nothing to undo. */
+    fun handleBack(): Boolean = when {
+        draft.injuryEditor != null -> {
+            draft.cancelInjury()
+            true
+        }
+        step.previous != null -> {
+            back()
+            true
+        }
+        else -> false
+    }
+
     fun back() {
         if (step == OnboardingStep.ABOUT_YOU) draft.applyBasics(basicsForm)
         step.previous?.let { step = it }

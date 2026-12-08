@@ -57,4 +57,30 @@ class BasicsFormTest {
         form.sex = Sex.FEMALE
         assertEquals(BodyBasics(170, 60.0, 2011, Sex.FEMALE), form.result())
     }
+
+    @Test
+    fun switchingUnitsBackAndForthKeepsTheSavedValues() {
+        val form = BasicsForm(BodyBasics(heightCm = 171, weightKg = 70.0), Units.METRIC, thisYear = 2026)
+        form.switchUnits(Units.IMPERIAL)
+        form.switchUnits(Units.METRIC)
+        assertEquals(BodyBasics(heightCm = 171, weightKg = 70.0), form.result())
+    }
+
+    @Test
+    fun untouchedImperialFieldsKeepTheSavedValues() {
+        val form = BasicsForm(BodyBasics(heightCm = 171, weightKg = 70.0), Units.IMPERIAL, thisYear = 2026)
+        assertEquals("7", form.heightInches)
+        assertEquals("154", form.weight)
+        assertEquals(BodyBasics(heightCm = 171, weightKg = 70.0), form.result())
+    }
+
+    @Test
+    fun anEditedFieldIsReadFromTheText() {
+        val form = BasicsForm(BodyBasics(heightCm = 171, weightKg = 70.0), Units.IMPERIAL, thisYear = 2026)
+        form.heightInches = "8"
+        form.weight = "160"
+        val result = form.result()!!
+        assertEquals(173, result.heightCm)
+        assertEquals(160, dev.limber.core.profile.BodyInput.pounds(result.weightKg!!))
+    }
 }
