@@ -1,7 +1,11 @@
 package dev.limber.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -39,6 +43,15 @@ class SettingsUiTest {
         assertEquals(3, onAllNodesWithText("Not set").fetchSemanticsNodes().size)
         onNodeWithText("Goals").performClick()
         assertEquals(ProfileSection.GOALS, opened)
+    }
+
+    @Test
+    fun rowsAreButtonsForScreenReaders() = runComposeUiTest {
+        setContent { LimberTheme { SettingsScreen(profile, 2026, onBack = {}, onOpen = {}) } }
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        for (title in listOf("Activities", "Equipment", "About you", "Injuries", "Goals")) {
+            onNode(hasText(title) and isButton).assertExists()
+        }
     }
 
     @Test
