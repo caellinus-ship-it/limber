@@ -78,7 +78,7 @@
 **Files:**
 - Create: `core/src/commonMain/kotlin/dev/limber/core/profile/Profile.kt` (Profile, Injury, FoamRoller, Bands, ProfileRepository)
 - Create: `core/src/commonMain/kotlin/dev/limber/core/profile/BodyBasics.kt` (basics, parsing, conversion)
-- Create: `core/src/commonMain/kotlin/dev/limber/core/profile/Onboarding.kt` (steps)
+- Create: `core/src/commonMain/kotlin/dev/limber/core/profile/OnboardingStep.kt` (steps)
 - Modify: `core/src/commonMain/kotlin/dev/limber/core/body/Marks.kt` (add `toggle`)
 - Test: `ProfileTest.kt`, `BodyBasicsTest.kt`, `OnboardingStepTest.kt` in `core/src/commonTest/.../profile/`; `MarksToggleTest.kt` in `.../body/`
 

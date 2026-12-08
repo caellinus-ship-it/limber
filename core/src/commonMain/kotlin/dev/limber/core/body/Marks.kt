@@ -40,6 +40,12 @@ data class Marks(val byArea: Map<String, Mark> = emptyMap()) {
         return set(targets.map { it.id }, next)
     }
 
+    /**
+     * For marking injuries: a tap on an area that is already marked clears all
+     * [targets]; otherwise it sets [mark] on them.
+     */
+    fun toggle(targets: List<BodyArea>, tapped: BodyArea, mark: Mark): Marks = set(targets.map { it.id }, if (markOf(tapped.id) == null) mark else null)
+
     /** Sets [mark] on every area in [targets]; null clears them. */
     fun set(targets: List<String>, mark: Mark?): Marks {
         val updated = byArea.toMutableMap()
