@@ -4,7 +4,7 @@ import androidx.navigation.NavController
 import dev.limber.audio.AudioPlayer
 import dev.limber.data.Pose
 import dev.limber.data.SessionCategory
-import dev.limber.data.YogaRepository
+import dev.limber.data.StretchRepository
 import dev.limber.navigation.Finish
 import dev.limber.navigation.MainMenu
 import dev.limber.storage.UserStorage
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SessionController(
-    private val repo: YogaRepository,
+    private val repo: StretchRepository,
     val storage: UserStorage,
     private val audio: AudioPlayer,
     private val navController: NavController,

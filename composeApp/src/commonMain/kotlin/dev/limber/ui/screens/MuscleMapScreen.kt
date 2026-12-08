@@ -1,6 +1,14 @@
 package dev.limber.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,14 +20,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,14 +42,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.limber.core.body.Mark
 import dev.limber.core.body.MarkRow
@@ -46,6 +62,10 @@ import dev.limber.map.MuscleMapState
 import dev.limber.ui.components.BackIcon
 import dev.limber.ui.theme.LimberColors
 import dev.limber.ui.theme.LocalLimberColors
+import dev.limber.ui.theme.Motion
+import dev.limber.ui.theme.Radius
+import dev.limber.ui.theme.Shapes
+import dev.limber.ui.theme.Spacing
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back
 import limber.composeapp.generated.resources.map_clear_all
@@ -79,17 +99,31 @@ fun MuscleMapScreen(state: MuscleMapState, onBack: () -> Unit) {
                     Icon(imageVector = BackIcon, contentDescription = stringResource(Res.string.back))
                 }
             },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         )
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             if (maxWidth >= WIDE_LAYOUT) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     MuscleMap(state, Modifier.weight(1f).fillMaxHeight())
-                    MarkedPanel(state, Modifier.width(PANEL_WIDTH).fillMaxHeight())
+                    MarkedPanel(
+                        state,
+                        Modifier
+                            .width(PANEL_WIDTH)
+                            .fillMaxHeight()
+                            .padding(end = Spacing.m, bottom = Spacing.m)
+                            .clip(Shapes.large),
+                    )
                 }
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     MuscleMap(state, Modifier.fillMaxWidth().weight(0.6f))
-                    MarkedPanel(state, Modifier.fillMaxWidth().weight(0.4f))
+                    MarkedPanel(
+                        state,
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(0.4f)
+                            .clip(RoundedCornerShape(topStart = Radius.large, topEnd = Radius.large)),
+                    )
                 }
             }
         }
@@ -102,53 +136,84 @@ private fun MarkedPanel(state: MuscleMapState, modifier: Modifier) {
     val rows = state.marks.rows()
     LazyColumn(
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerLow),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
                     text = stringResource(Res.string.map_marked_today),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                if (rows.isNotEmpty()) {
+                AnimatedVisibility(rows.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
                     TextButton(onClick = state::clearAll) { Text(stringResource(Res.string.map_clear_all)) }
                 }
             }
         }
         if (rows.isEmpty()) {
-            item {
-                Text(
-                    text = stringResource(Res.string.map_nothing_marked),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            item(key = "empty") { EmptyMarks(Modifier.animateItem()) }
         }
-        items(rows, key = { it.label }) { row -> MarkedRow(row, colors, onSet = { state.setRow(row, it) }) }
-        item {
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.map_key), style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
-            KeyLine(colors.tight, Res.string.map_key_tight)
-            KeyLine(colors.sore, Res.string.map_key_sore)
-            KeyLine(colors.pain, Res.string.map_key_pain)
+        items(rows, key = { it.label }) { row ->
+            MarkedRow(row, colors, Modifier.animateItem(), onSet = { state.setRow(row, it) })
+        }
+        item(key = "key") {
+            Column(Modifier.animateItem().padding(top = Spacing.m)) {
+                Text(
+                    stringResource(Res.string.map_key),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Spacing.s))
+                KeyLine(colors.tight, Res.string.map_key_tight)
+                KeyLine(colors.sore, Res.string.map_key_sore)
+                KeyLine(colors.pain, Res.string.map_key_pain, dashed = true)
+            }
         }
     }
 }
 
 @Composable
-private fun MarkedRow(row: MarkRow, colors: LimberColors, onSet: (Mark?) -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text(row.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(8.dp))
+private fun EmptyMarks(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Shapes.medium)
+            .border(1.dp, colors.outlineVariant, Shapes.medium)
+            .padding(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+        }
+        Text(
+            text = stringResource(Res.string.map_nothing_marked),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun MarkedRow(row: MarkRow, colors: LimberColors, modifier: Modifier = Modifier, onSet: (Mark?) -> Unit) {
+    Surface(
+        shape = Shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier,
+    ) {
+        Column(modifier = Modifier.padding(start = Spacing.m, top = Spacing.m, bottom = Spacing.s)) {
+            Text(row.label, style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(Spacing.s))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 MarkButton(Res.string.mark_tight, colors.tight, row.mark == Mark.TIGHT, Modifier.weight(1f)) { onSet(Mark.TIGHT) }
                 MarkButton(Res.string.mark_sore, colors.sore, row.mark == Mark.SORE, Modifier.weight(1f)) { onSet(Mark.SORE) }
                 MarkButton(Res.string.mark_pain, colors.pain, row.mark == Mark.PAIN, Modifier.weight(1f)) { onSet(Mark.PAIN) }
-                IconButton(onClick = { onSet(null) }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { onSet(null) }) {
                     Icon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(Res.string.map_remove),
@@ -160,33 +225,46 @@ private fun MarkedRow(row: MarkRow, colors: LimberColors, onSet: (Mark?) -> Unit
     }
 }
 
+/** A mark choice: the mark's color fills it when chosen, and a tick says so without relying on color. */
 @Composable
 private fun MarkButton(label: StringResource, color: Color, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val container by animateColorAsState(if (selected) color else Color.Transparent, tween(Motion.MEDIUM), label = "markFill")
+    val content by animateColorAsState(
+        if (selected) OnMarkColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        tween(Motion.MEDIUM),
+        label = "markText",
+    )
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(36.dp).semantics { this.selected = selected },
-        shape = RoundedCornerShape(8.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp),
-        colors = if (selected) {
-            ButtonDefaults.outlinedButtonColors(containerColor = color, contentColor = OnMarkColor)
-        } else {
-            ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-        },
+        modifier = modifier.height(44.dp).semantics { this.selected = selected },
+        shape = Shapes.small,
+        contentPadding = PaddingValues(horizontal = Spacing.xs),
+        border = BorderStroke(1.dp, if (selected) color else MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = container, contentColor = content),
     ) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        AnimatedVisibility(selected) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs).size(16.dp))
+        }
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
 @Composable
-private fun KeyLine(color: Color, text: StringResource) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
-        Box(
-            modifier = Modifier
-                .size(14.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(color),
-        )
-        Spacer(Modifier.width(8.dp))
+private fun KeyLine(color: Color, text: StringResource, dashed: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = Spacing.xs)) {
+        Canvas(Modifier.size(16.dp)) {
+            drawCircle(color)
+            if (dashed) {
+                // The map draws pain with a dashed white outline too (spec §7), so the key shows it.
+                val stroke = 1.5.dp.toPx()
+                drawCircle(
+                    Color.White,
+                    radius = size.minDimension / 2f - stroke,
+                    style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))),
+                )
+            }
+        }
+        Spacer(Modifier.width(Spacing.s + 2.dp))
         Text(
             text = stringResource(text),
             style = MaterialTheme.typography.bodySmall,

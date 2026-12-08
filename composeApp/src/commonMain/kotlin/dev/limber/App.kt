@@ -29,7 +29,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.limber.audio.rememberAudioPlayer
 import dev.limber.core.map.MuscleArt
-import dev.limber.data.YogaRepository
+import dev.limber.data.StretchRepository
 import dev.limber.map.MapScene
 import dev.limber.map.MuscleMapState
 import dev.limber.navigation.AppNavHost
@@ -57,7 +57,7 @@ fun App(colorScheme: ColorScheme? = null) {
     val resolvedScheme = colorScheme
         ?: DarkColorScheme
 
-    val repository = remember { YogaRepository() }
+    val repository = remember { StretchRepository() }
     val storage = remember { UserStorage() }
     val audioPlayer = rememberAudioPlayer()
     val navController = rememberNavController()
@@ -76,7 +76,6 @@ fun App(colorScheme: ColorScheme? = null) {
     var mapState by remember { mutableStateOf<MuscleMapState?>(null) }
 
     LaunchedEffect(Unit) {
-        repository.loadAll()
         streak = storage.refreshStreakOnLaunch()
         completedIds = storage.completedCategoryIds()
         credits = Res.readBytes("files/credits.md").decodeToString()
@@ -137,7 +136,14 @@ fun App(colorScheme: ColorScheme? = null) {
                     }
 
                     composable<MuscleMapRoute> {
-                        val state = mapState ?: return@composable
+                        val state = mapState
+                        if (state == null) {
+                            // Still building on first open: a spinner rather than a blank screen.
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+                            return@composable
+                        }
                         MuscleMapScreen(state = state, onBack = { navController.popBackStack() })
                     }
 

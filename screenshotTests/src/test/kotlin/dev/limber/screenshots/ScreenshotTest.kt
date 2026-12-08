@@ -1,6 +1,10 @@
 package dev.limber.screenshots
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +24,8 @@ import dev.limber.core.body.Side
 import dev.limber.core.map.MuscleArt
 import dev.limber.map.MapScene
 import dev.limber.map.MuscleMapCanvas
+import dev.limber.core.stretch.StretchLibrary
+import dev.limber.figure.StretchFigure
 import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.MuscleMapScreen
 import dev.limber.ui.screens.FinishScreen
@@ -119,7 +125,7 @@ class ScreenshotTest {
                 category = practiceCategory,
                 poses = practicePoses,
                 state = holdingState(
-                    poseIndex = 2,
+                    poseIndex = 1,
                     secondsRemaining = 12,
                     totalSeconds = 30,
                     sideSwitched = true,
@@ -170,5 +176,21 @@ class ScreenshotTest {
     @Test
     fun muscleMapScreen() {
         snap { MuscleMapScreen(state = markedMapState(), onBack = {}) }
+    }
+
+    @Test
+    fun stretchFigures() {
+        val ids = listOf("standing_hamstring", "band_hamstring", "wall_calf", "pigeon", "standing_side_bend", "doorway_chest")
+        snap {
+            Column {
+                ids.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth()) {
+                        pair.forEach { id ->
+                            StretchFigure(StretchLibrary.byId(id)!!, Modifier.weight(1f).aspectRatio(1f))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
