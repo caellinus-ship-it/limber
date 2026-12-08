@@ -1,9 +1,20 @@
 package dev.limber.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,23 +23,31 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,18 +56,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.limber.data.Pose
 import dev.limber.data.SessionCategory
 import dev.limber.session.HoldingCue
+import dev.limber.session.SessionController
 import dev.limber.session.SessionPhase
 import dev.limber.session.SessionUiState
 import dev.limber.session.holdingCue
 import dev.limber.ui.components.BackIcon
 import dev.limber.ui.components.PoseImage
 import dev.limber.ui.components.PosePreviewStrip
+import dev.limber.ui.components.RollingTimer
+import dev.limber.ui.components.SessionProgressBar
+import dev.limber.ui.theme.Motion
+import dev.limber.ui.theme.Shapes
+import dev.limber.ui.theme.Spacing
+import dev.limber.ui.theme.TimerStyle
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back
 import limber.composeapp.generated.resources.cancel
@@ -95,6 +130,7 @@ fun PracticeScreen(
                 Text(
                     text = category.categoryName,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             },
             navigationIcon = {
@@ -109,40 +145,52 @@ fun PracticeScreen(
             },
             actions = {
                 IconButton(onClick = onToggleVoice) {
-                    Icon(
-                        imageVector = if (voiceEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                        contentDescription = stringResource(
-                            if (voiceEnabled) Res.string.voice_on else Res.string.voice_off,
-                        ),
-                    )
+                    Crossfade(voiceEnabled, animationSpec = tween(Motion.SHORT), label = "voice") { on ->
+                        Icon(
+                            imageVector = if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                            contentDescription = stringResource(
+                                if (on) Res.string.voice_on else Res.string.voice_off,
+                            ),
+                        )
+                    }
                 }
             },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         )
 
-        when (val current = phase) {
-            SessionPhase.Idle -> Box(modifier = Modifier.fillMaxSize())
+        // Keyed on the kind of phase, not its seconds, so a tick doesn't restart the transition.
+        AnimatedContent(
+            targetState = phase,
+            contentKey = { it::class },
+            transitionSpec = {
+                (fadeIn(tween(Motion.LONG)) + scaleIn(tween(Motion.LONG, easing = Motion.EmphasizedDecelerate), initialScale = 0.96f))
+                    .togetherWith(fadeOut(tween(Motion.SHORT)))
+            },
+            modifier = Modifier.fillMaxSize(),
+            label = "phase",
+        ) { current ->
+            when (current) {
+                SessionPhase.Idle -> Box(modifier = Modifier.fillMaxSize())
 
-            is SessionPhase.Intro -> IntroBody(
-                poses = poses,
-                secondsRemaining = current.secondsRemaining,
-                onSkip = onSkipIntro,
-            )
-
-            is SessionPhase.Holding -> {
-                val nonNullState = state ?: return@Column
-                HoldingBody(
+                is SessionPhase.Intro -> IntroBody(
                     poses = poses,
-                    state = nonNullState,
-                    phase = current,
-                    onTogglePause = onTogglePause,
+                    secondsRemaining = current.secondsRemaining,
+                    onSkip = onSkipIntro,
                 )
-            }
 
-            SessionPhase.Finished -> {
-                // navigation will take over; show a placeholder
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "…")
+                is SessionPhase.Holding -> {
+                    if (state != null) {
+                        HoldingBody(
+                            poses = poses,
+                            state = state,
+                            phase = current,
+                            onTogglePause = onTogglePause,
+                        )
+                    }
                 }
+
+                // Navigation takes over from here; keep the screen calm rather than flashing a placeholder.
+                SessionPhase.Finished -> Box(modifier = Modifier.fillMaxSize())
             }
         }
     }
@@ -157,14 +205,16 @@ fun PracticeScreen(
                     showQuitDialog = false
                     onBack()
                 }) {
-                    Text(stringResource(Res.string.quit))
+                    Text(stringResource(Res.string.quit), color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showQuitDialog = false }) {
-                    Text(stringResource(Res.string.cancel))
+                    Text(stringResource(Res.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
+            shape = Shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
     }
 }
@@ -182,13 +232,13 @@ private fun IntroBody(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
+                modifier = Modifier.fillMaxSize().padding(Spacing.l),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (first != null) {
-                    PoseImage(pose = first, modifier = Modifier.fillMaxHeight().aspectRatio(1f))
+                    PoseImage(pose = first, modifier = Modifier.fillMaxHeight().aspectRatio(1f), shape = Shapes.large)
                 }
-                Spacer(Modifier.width(24.dp))
+                Spacer(Modifier.width(Spacing.xl))
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -204,14 +254,18 @@ private fun IntroBody(
             }
         } else {
             Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.l, vertical = Spacing.s),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (first != null) {
-                    PoseImage(pose = first, modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+                    PoseImage(
+                        pose = first,
+                        modifier = Modifier.weight(1f, fill = false).aspectRatio(1f),
+                        shape = Shapes.large,
+                    )
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Spacing.xl))
                 IntroInfo(
                     secondsRemaining = secondsRemaining,
                     minutes = minutes,
@@ -224,7 +278,7 @@ private fun IntroBody(
 }
 
 @Composable
-private fun IntroInfo(
+private fun ColumnScope.IntroInfo(
     secondsRemaining: Int,
     minutes: Int,
     seconds: Int,
@@ -235,29 +289,76 @@ private fun IntroInfo(
         style = MaterialTheme.typography.titleLarge,
         textAlign = TextAlign.Center,
     )
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = formatTime(secondsRemaining),
-        style = MaterialTheme.typography.displayLarge,
-        fontWeight = FontWeight.Bold,
-    )
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = stringResource(Res.string.timer_get_ready),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.height(24.dp))
-    Text(
-        text = stringResource(Res.string.total_duration, minutes, seconds),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Spacer(Modifier.height(24.dp))
-    FilledTonalButton(onClick = onSkip) {
+    Spacer(Modifier.height(Spacing.l))
+    CountdownRing(fraction = secondsRemaining / SessionController.INTRO_SECONDS.toFloat()) {
+        RollingTimer(totalSeconds = secondsRemaining, style = TimerStyle.copy(fontSize = 44.sp, lineHeight = 48.sp))
+        Text(
+            text = stringResource(Res.string.timer_get_ready),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    Spacer(Modifier.height(Spacing.l))
+    InfoPill(Icons.Outlined.Schedule, stringResource(Res.string.total_duration, minutes, seconds))
+    Spacer(Modifier.height(Spacing.l))
+    OutlinedButton(
+        onClick = onSkip,
+        modifier = Modifier.heightIn(min = 48.dp),
+        shape = Shapes.pill,
+        contentPadding = PaddingValues(horizontal = Spacing.xl, vertical = Spacing.m),
+    ) {
         Text(stringResource(Res.string.skip_intro))
+        Spacer(Modifier.width(Spacing.s))
+        Icon(Icons.Filled.SkipNext, contentDescription = null, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** A ring that empties as the countdown runs, gliding between seconds. */
+@Composable
+private fun CountdownRing(fraction: Float, content: @Composable ColumnScope.() -> Unit) {
+    val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(RING_GLIDE_MILLIS), label = "ring")
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val fill = MaterialTheme.colorScheme.primary
+    Box(modifier = Modifier.size(RING_SIZE), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 8.dp.toPx()
+            drawCircle(track, radius = size.minDimension / 2f - stroke / 2f, style = Stroke(stroke))
+            drawArc(
+                color = fill,
+                startAngle = -90f,
+                sweepAngle = 360f * shown,
+                useCenter = false,
+                topLeft = Offset(stroke / 2f, stroke / 2f),
+                size = Size(size.width - stroke, size.height - stroke),
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)
+    }
+}
+
+@Composable
+private fun InfoPill(icon: ImageVector, text: String, highlighted: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .clip(Shapes.pill)
+            .background(if (highlighted) colors.primaryContainer else colors.surfaceContainerHigh)
+            .padding(horizontal = Spacing.m + 2.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (highlighted) colors.onPrimaryContainer else colors.primary,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -269,29 +370,45 @@ private fun HoldingBody(
     onTogglePause: () -> Unit,
 ) {
     val pose = poses.getOrNull(phase.poseIndex) ?: return
-    val label = when (holdingCue(phase)) {
+    val cue = holdingCue(phase)
+    val label = when (cue) {
         HoldingCue.NEXT_SOON -> stringResource(Res.string.timer_next_soon)
         HoldingCue.OTHER_SIDE -> stringResource(Res.string.timer_other_side)
         HoldingCue.HOLD -> stringResource(Res.string.timer_hold)
     }
+    // Paused: the figure steps back a little, so the state reads at a glance.
+    val figureAlpha by animateFloatAsState(if (state.paused) 0.45f else 1f, tween(Motion.MEDIUM), label = "pausedDim")
     Column(modifier = Modifier.fillMaxSize()) {
-        LinearProgressIndicator(
-            progress = { state.progress },
-            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(6.dp),
+        SessionProgressBar(
+            progress = state.progress,
+            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs).fillMaxWidth().height(8.dp),
         )
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val figure: @Composable (Modifier) -> Unit = { mod ->
+                // A new stretch or the other side crossfades in instead of snapping.
+                Crossfade(
+                    targetState = phase.poseIndex to phase.sideSwitched,
+                    animationSpec = tween(Motion.LONG),
+                    modifier = mod.alpha(figureAlpha),
+                    label = "figure",
+                ) { (index, mirrored) ->
+                    val shown = poses.getOrNull(index) ?: pose
+                    PoseImage(
+                        pose = shown,
+                        modifier = Modifier.fillMaxSize(),
+                        animate = true,
+                        mirrored = mirrored,
+                        shape = Shapes.large,
+                    )
+                }
+            }
             if (maxWidth > maxHeight) {
                 Row(
-                    modifier = Modifier.fillMaxSize().padding(16.dp),
+                    modifier = Modifier.fillMaxSize().padding(Spacing.l),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PoseImage(
-                        pose = pose,
-                        modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                        animate = true,
-                        mirrored = phase.sideSwitched,
-                    )
-                    Spacer(Modifier.width(24.dp))
+                    figure(Modifier.fillMaxHeight().aspectRatio(1f))
+                    Spacer(Modifier.width(Spacing.xl))
                     Column(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         verticalArrangement = Arrangement.Center,
@@ -301,6 +418,7 @@ private fun HoldingBody(
                             pose = pose,
                             secondsRemaining = phase.secondsRemaining,
                             label = label,
+                            cue = cue,
                             poses = poses,
                             currentIndex = phase.poseIndex,
                             paused = state.paused,
@@ -310,21 +428,17 @@ private fun HoldingBody(
                 }
             } else {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(vertical = Spacing.s),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    PoseImage(
-                        pose = pose,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).aspectRatio(1f),
-                        animate = true,
-                        mirrored = phase.sideSwitched,
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    figure(Modifier.padding(horizontal = Spacing.l).weight(1f, fill = false).aspectRatio(1f))
+                    Spacer(Modifier.height(Spacing.l))
                     HoldingInfo(
                         pose = pose,
                         secondsRemaining = phase.secondsRemaining,
                         label = label,
+                        cue = cue,
                         poses = poses,
                         currentIndex = phase.poseIndex,
                         paused = state.paused,
@@ -341,56 +455,64 @@ private fun HoldingInfo(
     pose: Pose,
     secondsRemaining: Int,
     label: String,
+    cue: HoldingCue,
     poses: List<Pose>,
     currentIndex: Int,
     paused: Boolean,
     onTogglePause: () -> Unit,
 ) {
-    Text(
-        text = pose.name,
-        style = MaterialTheme.typography.headlineSmall,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = formatTime(secondsRemaining),
-        style = MaterialTheme.typography.displayMedium,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-    Text(
-        text = label,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-    Spacer(Modifier.height(16.dp))
-    PosePreviewStrip(poses = poses, currentIndex = currentIndex)
-    Spacer(Modifier.height(16.dp))
-    FilledTonalButton(
-        onClick = onTogglePause,
-        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
-    ) {
-        Icon(
-            imageVector = if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
-            contentDescription = null,
+    AnimatedContent(
+        targetState = pose.name,
+        transitionSpec = { fadeIn(tween(Motion.MEDIUM)) togetherWith fadeOut(tween(Motion.SHORT)) },
+        label = "poseName",
+    ) { name ->
+        Text(
+            text = name,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = Spacing.l),
         )
-        Spacer(Modifier.width(8.dp))
+    }
+    RollingTimer(totalSeconds = secondsRemaining)
+    AnimatedContent(
+        targetState = cue to label,
+        transitionSpec = { fadeIn(tween(Motion.MEDIUM)) togetherWith fadeOut(tween(Motion.SHORT)) },
+        label = "cue",
+    ) { (shownCue, text) ->
+        InfoPill(
+            icon = when (shownCue) {
+                HoldingCue.HOLD -> Icons.Outlined.Timer
+                HoldingCue.OTHER_SIDE -> Icons.Filled.SwapHoriz
+                HoldingCue.NEXT_SOON -> Icons.Filled.SkipNext
+            },
+            text = text,
+            highlighted = shownCue != HoldingCue.HOLD,
+        )
+    }
+    Spacer(Modifier.height(Spacing.l))
+    PosePreviewStrip(poses = poses, currentIndex = currentIndex)
+    Spacer(Modifier.height(Spacing.l))
+    Button(
+        onClick = onTogglePause,
+        modifier = Modifier.widthIn(min = 168.dp).height(56.dp),
+        shape = Shapes.pill,
+        contentPadding = PaddingValues(horizontal = Spacing.xxl),
+    ) {
+        Crossfade(paused, animationSpec = tween(Motion.SHORT), label = "pauseIcon") { isPaused ->
+            Icon(
+                imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                contentDescription = null,
+            )
+        }
+        Spacer(Modifier.width(Spacing.s))
         Text(
             text = stringResource(
                 if (paused) Res.string.resume else Res.string.pause,
             ),
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }
 
-private fun formatTime(totalSeconds: Int): String {
-    val m = totalSeconds / 60
-    val s = totalSeconds % 60
-    val mm = m.toString().padStart(2, '0')
-    val ss = s.toString().padStart(2, '0')
-    return "$mm:$ss"
-}
+private val RING_SIZE = 164.dp
+private const val RING_GLIDE_MILLIS = 900
