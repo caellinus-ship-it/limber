@@ -11,25 +11,52 @@
         <item quantity="other">%1$d days</item>
     </plurals>
 
-    <string name="start_session">Start Exercise</string>
-    <string name="restart_session">Restart Exercise</string>
+    <string name="start_session">Start routine</string>
+    <string name="restart_session">Do it again</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
-    <string name="skip_intro">Skip Intro</string>
-    <string name="voice_on">Voice on</string>
-    <string name="voice_off">Voice off</string>
+    <string name="skip_intro">Start now</string>
+    <string name="voice_on">Sound on</string>
+    <string name="voice_off">Sound off</string>
     <string name="fullscreen">Toggle fullscreen</string>
     <string name="back">Back</string>
     <string name="credits">Credits</string>
 
-    <string name="get_ready">Get ready for your session!</string>
+    <string name="get_ready">Get ready</string>
     <string name="timer_get_ready">Get ready…</string>
     <string name="timer_hold">Hold</string>
     <string name="timer_other_side">Switch sides</string>
-    <string name="timer_next_soon">Next stretch coming up…</string>
+    <string name="timer_next_soon">Next stretch coming up</string>
     <string name="timer_completed">Completed</string>
 
-    <string name="great_job">Great job! Exercise completed!</string>
+    <string name="timer_keep_moving">Keep moving</string>
+    <string name="timer_almost_done">Last few seconds</string>
+    <string name="first_up">First up: %1$s</string>
+    <string name="previous_stretch">Previous stretch</string>
+    <string name="next_stretch">Next stretch</string>
+    <string name="go_to_stretch">Go to %1$s</string>
+    <string name="keyboard_hint">Space pauses · arrow keys skip</string>
+    <plurals name="minutes_short">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <string name="routine_summary">%1$s · %2$s</string>
+    <string name="streak_done_today">Done for today</string>
+    <string name="streak_keep_going">Stretch today to keep it going</string>
+    <string name="stretch_hold_each_side">Hold %1$d s each side</string>
+    <string name="stretch_hold">Hold %1$d s</string>
+    <string name="stretch_move_each_side">Move for %1$d s each side</string>
+    <string name="stretch_move">Move for %1$d s</string>
+    <string name="stretch_how">How to do it</string>
+    <string name="stretch_works">Works</string>
+    <string name="stretch_needs">You'll need</string>
+    <string name="stretch_needs_one_of">one of: %1$s</string>
+    <string name="or_word">or</string>
+    <string name="stretch_no_equipment">Nothing but you</string>
+    <string name="stretch_details">Show how to do %1$s</string>
+    <string name="close">Close</string>
+
+    <string name="great_job">Nice work, routine done</string>
     <string name="back_to_menu">Back to menu</string>
     <string name="completed">Completed</string>
 
@@ -39,10 +66,10 @@
     </plurals>
     <string name="total_duration">%1$dm %2$ds total</string>
 
-    <string name="quit_session_title">Quit session?</string>
-    <string name="quit_session_message">Your progress will be lost.</string>
-    <string name="quit">Quit</string>
-    <string name="cancel">Cancel</string>
+    <string name="quit_session_title">Stop this routine?</string>
+    <string name="quit_session_message">It won't count toward your streak unless you finish it.</string>
+    <string name="quit">Stop</string>
+    <string name="cancel">Keep going</string>
 
     <string name="map_title">What's tight or sore?</string>
     <string name="map_menu_title">Muscle map</string>

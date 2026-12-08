@@ -78,6 +78,7 @@ class ScreenshotTest {
         snap {
             MainMenuScreen(
                 streak = 5,
+                doneToday = true,
                 categories = sampleCategories,
                 poses = samplePoses,
                 completedCategoryIds = setOf(1),
@@ -148,6 +149,8 @@ class ScreenshotTest {
                 streak = 6,
                 onRestart = {},
                 onBackToMenu = {},
+                stretchCount = 6,
+                minutes = 5,
             )
         }
     }

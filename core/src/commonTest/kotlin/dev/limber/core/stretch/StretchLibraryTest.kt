@@ -27,6 +27,25 @@ class StretchLibraryTest {
     }
 
     @Test
+    fun regionsListWhatEachStretchWorksInCatalogOrder() {
+        for (s in all) {
+            val expected = s.targets.mapNotNull { BodyAreas.byId(it)?.region }.toSet()
+            assertEquals(expected, s.regions.toSet(), s.id)
+            assertEquals(s.regions.sortedBy { it.ordinal }, s.regions, "${s.id} regions out of order")
+        }
+        val hamstring = StretchLibrary.byId("standing_hamstring")!!
+        assertEquals(listOf(Region.HAMSTRINGS), hamstring.regions)
+    }
+
+    @Test
+    fun equipmentLabelsArePlainLowercaseWords() {
+        for (e in Equipment.entries) {
+            assertTrue(e.label.isNotBlank() && e.label == e.label.lowercase(), "${e.name}: ${e.label}")
+            assertTrue(Jargon.find(e.label).isEmpty(), "jargon in ${e.label}")
+        }
+    }
+
+    @Test
     fun everyAreaIdExists() {
         val unknown = all.flatMap { s -> (s.targets + s.avoidIfPain).filter { BodyAreas.byId(it) == null }.map { "${s.id}: $it" } }
         assertTrue(unknown.isEmpty(), "unknown areas: $unknown")

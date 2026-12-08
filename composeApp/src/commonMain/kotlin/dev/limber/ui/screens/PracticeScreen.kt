@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,15 +32,19 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,11 +57,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -64,6 +72,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -90,15 +103,20 @@ import dev.limber.ui.theme.TimerStyle
 import limber.composeapp.generated.resources.Res
 import limber.composeapp.generated.resources.back
 import limber.composeapp.generated.resources.cancel
+import limber.composeapp.generated.resources.first_up
 import limber.composeapp.generated.resources.get_ready
+import limber.composeapp.generated.resources.next_stretch
 import limber.composeapp.generated.resources.pause
+import limber.composeapp.generated.resources.previous_stretch
 import limber.composeapp.generated.resources.quit
 import limber.composeapp.generated.resources.quit_session_message
 import limber.composeapp.generated.resources.quit_session_title
 import limber.composeapp.generated.resources.resume
 import limber.composeapp.generated.resources.skip_intro
+import limber.composeapp.generated.resources.timer_almost_done
 import limber.composeapp.generated.resources.timer_get_ready
 import limber.composeapp.generated.resources.timer_hold
+import limber.composeapp.generated.resources.timer_keep_moving
 import limber.composeapp.generated.resources.timer_next_soon
 import limber.composeapp.generated.resources.timer_other_side
 import limber.composeapp.generated.resources.total_duration
@@ -116,7 +134,10 @@ fun PracticeScreen(
     onTogglePause: () -> Unit,
     onToggleVoice: () -> Unit,
     onBack: () -> Unit,
-    onFinished: () -> Unit,
+    onFinished: () -> Unit = {},
+    onNext: () -> Unit = {},
+    onPrevious: () -> Unit = {},
+    onJumpTo: (Int) -> Unit = {},
 ) {
     val phase = state?.phase ?: SessionPhase.Idle
     val voiceEnabled = state?.voiceEnabled ?: true
@@ -127,7 +148,42 @@ fun PracticeScreen(
 
     var showQuitDialog by rememberSaveable { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    // Keyboard on desktop: space pauses, the arrows move between stretches, Escape asks to stop.
+    // onKeyEvent, not the preview: a focused button gets Space first, so keyboard users can press it.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(focus)
+            .focusable()
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown || showQuitDialog) return@onKeyEvent false
+                when (event.key) {
+                    Key.Spacebar -> {
+                        if (phase is SessionPhase.Intro) {
+                            onSkipIntro()
+                        } else if (phase is SessionPhase.Holding) {
+                            onTogglePause()
+                        }
+                        true
+                    }
+                    Key.DirectionRight -> {
+                        if (phase is SessionPhase.Intro) onSkipIntro() else onNext()
+                        true
+                    }
+                    Key.DirectionLeft -> {
+                        if (phase is SessionPhase.Holding) onPrevious()
+                        phase is SessionPhase.Holding
+                    }
+                    Key.Escape -> {
+                        if (phase is SessionPhase.Intro) onBack() else showQuitDialog = true
+                        true
+                    }
+                    else -> false
+                }
+            },
+    ) {
         TopAppBar(
             title = {
                 Text(
@@ -190,7 +246,7 @@ fun PracticeScreen(
                             poses = poses,
                             state = state,
                             phase = current,
-                            onTogglePause = onTogglePause,
+                            controls = PlayerControls(onTogglePause, onNext, onPrevious, onJumpTo),
                         )
                     }
                 }
@@ -251,6 +307,7 @@ private fun IntroBody(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     IntroInfo(
+                        first = first,
                         secondsRemaining = secondsRemaining,
                         minutes = minutes,
                         seconds = seconds,
@@ -273,6 +330,7 @@ private fun IntroBody(
                 }
                 Spacer(Modifier.height(Spacing.xl))
                 IntroInfo(
+                    first = first,
                     secondsRemaining = secondsRemaining,
                     minutes = minutes,
                     seconds = seconds,
@@ -285,6 +343,7 @@ private fun IntroBody(
 
 @Composable
 private fun ColumnScope.IntroInfo(
+    first: Pose?,
     secondsRemaining: Int,
     minutes: Int,
     seconds: Int,
@@ -295,6 +354,15 @@ private fun ColumnScope.IntroInfo(
         style = MaterialTheme.typography.titleLarge,
         textAlign = TextAlign.Center,
     )
+    if (first != null) {
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            text = stringResource(Res.string.first_up, first.name),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
     Spacer(Modifier.height(Spacing.l))
     CountdownRing(fraction = secondsRemaining / SessionController.INTRO_SECONDS.toFloat()) {
         RollingTimer(totalSeconds = secondsRemaining, style = TimerStyle.copy(fontSize = 44.sp, lineHeight = 48.sp))
@@ -373,13 +441,15 @@ private fun HoldingBody(
     poses: List<Pose>,
     state: SessionUiState,
     phase: SessionPhase.Holding,
-    onTogglePause: () -> Unit,
+    controls: PlayerControls,
 ) {
     val pose = poses.getOrNull(phase.poseIndex) ?: return
-    val cue = holdingCue(phase)
+    val cue = holdingCue(phase, pose.moving)
     val label = when (cue) {
         HoldingCue.NEXT_SOON -> stringResource(Res.string.timer_next_soon)
+        HoldingCue.ALMOST_DONE -> stringResource(Res.string.timer_almost_done)
         HoldingCue.OTHER_SIDE -> stringResource(Res.string.timer_other_side)
+        HoldingCue.KEEP_MOVING -> stringResource(Res.string.timer_keep_moving)
         HoldingCue.HOLD -> stringResource(Res.string.timer_hold)
     }
     // Paused: the figure steps back a little, so the state reads at a glance.
@@ -432,7 +502,7 @@ private fun HoldingBody(
                             poses = poses,
                             currentIndex = phase.poseIndex,
                             paused = state.paused,
-                            onTogglePause = onTogglePause,
+                            controls = controls,
                         )
                     }
                 }
@@ -452,7 +522,7 @@ private fun HoldingBody(
                         poses = poses,
                         currentIndex = phase.poseIndex,
                         paused = state.paused,
-                        onTogglePause = onTogglePause,
+                        controls = controls,
                     )
                 }
             }
@@ -469,7 +539,7 @@ private fun HoldingInfo(
     poses: List<Pose>,
     currentIndex: Int,
     paused: Boolean,
-    onTogglePause: () -> Unit,
+    controls: PlayerControls,
 ) {
     AnimatedContent(
         targetState = pose.name,
@@ -483,6 +553,22 @@ private fun HoldingInfo(
             modifier = Modifier.padding(horizontal = Spacing.l),
         )
     }
+    // How to do it, right under the name: the figure shows the shape, this says where to feel it.
+    AnimatedContent(
+        targetState = pose.description,
+        transitionSpec = { fadeIn(tween(Motion.MEDIUM)) togetherWith fadeOut(tween(Motion.SHORT)) },
+        label = "poseCue",
+    ) { text ->
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 520.dp).padding(horizontal = Spacing.xl, vertical = Spacing.xs),
+        )
+    }
     RollingTimer(totalSeconds = secondsRemaining)
     AnimatedContent(
         targetState = cue to label,
@@ -492,19 +578,42 @@ private fun HoldingInfo(
         InfoPill(
             icon = when (shownCue) {
                 HoldingCue.HOLD -> Icons.Outlined.Timer
+                HoldingCue.KEEP_MOVING -> Icons.Filled.Autorenew
                 HoldingCue.OTHER_SIDE -> Icons.Filled.SwapHoriz
                 HoldingCue.NEXT_SOON -> Icons.Filled.SkipNext
+                HoldingCue.ALMOST_DONE -> Icons.Filled.Flag
             },
             text = text,
-            highlighted = shownCue != HoldingCue.HOLD,
+            highlighted = shownCue != HoldingCue.HOLD && shownCue != HoldingCue.KEEP_MOVING,
         )
     }
     Spacer(Modifier.height(Spacing.l))
-    PosePreviewStrip(poses = poses, currentIndex = currentIndex)
+    PosePreviewStrip(poses = poses, currentIndex = currentIndex, onSelect = controls.onJumpTo)
     Spacer(Modifier.height(Spacing.l))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        FilledTonalIconButton(onClick = controls.onPrevious, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(Res.string.previous_stretch))
+        }
+        PauseButton(paused = paused, onClick = controls.onTogglePause)
+        FilledTonalIconButton(onClick = controls.onNext, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Filled.SkipNext, contentDescription = stringResource(Res.string.next_stretch))
+        }
+    }
+}
+
+/** What the person can do mid-routine, bundled so it passes down the layout in one piece. */
+private class PlayerControls(
+    val onTogglePause: () -> Unit,
+    val onNext: () -> Unit,
+    val onPrevious: () -> Unit,
+    val onJumpTo: (Int) -> Unit,
+)
+
+@Composable
+private fun PauseButton(paused: Boolean, onClick: () -> Unit) {
     Button(
-        onClick = onTogglePause,
-        modifier = Modifier.widthIn(min = 168.dp).height(56.dp),
+        onClick = onClick,
+        modifier = Modifier.widthIn(min = 152.dp).height(56.dp),
         shape = Shapes.pill,
         contentPadding = PaddingValues(horizontal = Spacing.xxl),
     ) {

@@ -6,8 +6,24 @@ import dev.limber.core.figure.Joint
 import dev.limber.core.figure.Pose
 import dev.limber.core.figure.View
 
-/** What someone may own (spec §6.1); a stretch lists what it needs. */
-enum class Equipment { FOAM_ROLLER, MASSAGE_BALL, LOOP_BAND, LONG_BAND, STRAP, TOWEL, MAT, WALL, DOORWAY, CHAIR, COUCH, STEP, BED, PULL_UP_BAR, BLOCKS }
+/** What someone may own (spec §6.1); a stretch lists what it needs. [label] is the plain-English name on screen. */
+enum class Equipment(val label: String) {
+    FOAM_ROLLER("foam roller"),
+    MASSAGE_BALL("massage ball"),
+    LOOP_BAND("loop band"),
+    LONG_BAND("long band"),
+    STRAP("strap"),
+    TOWEL("towel"),
+    MAT("mat"),
+    WALL("wall"),
+    DOORWAY("doorway"),
+    CHAIR("chair"),
+    COUCH("couch"),
+    STEP("step"),
+    BED("bed"),
+    PULL_UP_BAR("pull-up bar"),
+    BLOCKS("yoga blocks"),
+}
 
 /** HOLD: get into position and stay. DYNAMIC: a controlled movement repeated for the duration. */
 enum class StretchKind { HOLD, DYNAMIC }
@@ -45,6 +61,10 @@ data class Stretch(
 
     /** The still picture: the last keyframe (the hold position, or the end of the movement). */
     val keyPose: Pose get() = keyframes.last().pose
+
+    /** The plain-English regions this stretch works, in catalog order: "Hamstrings", "Lower back". */
+    val regions: List<Region>
+        get() = targets.mapNotNull { BodyAreas.byId(it)?.region }.distinct().sortedBy { it.ordinal }
 
     fun canDoWith(owned: Set<Equipment>): Boolean = equipment.all { group -> group.any { it in owned } }
 }

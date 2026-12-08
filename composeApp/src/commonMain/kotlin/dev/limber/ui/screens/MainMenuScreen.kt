@@ -34,7 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +50,7 @@ import dev.limber.ui.components.CategoryCard
 import dev.limber.ui.components.PoseCard
 import dev.limber.ui.components.SectionHeader
 import dev.limber.ui.components.StreakHeader
+import dev.limber.ui.components.StretchDetailSheet
 import dev.limber.ui.components.pressScale
 import dev.limber.ui.components.rememberEntrance
 import dev.limber.ui.components.staggeredEntrance
@@ -73,8 +77,12 @@ fun MainMenuScreen(
     onMuscleMapClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
+    doneToday: Boolean? = null,
 ) {
     val posesById = poses.associateBy { it.id }
+    // The stretch whose details are open, if any.
+    var details by remember { mutableStateOf<Pose?>(null) }
+    details?.let { StretchDetailSheet(pose = it, onDismiss = { details = null }) }
     val entrance = rememberEntrance()
     // Entrance order, top to bottom. Worked out here, not in the lazy builder, which can run again.
     val mapSlot = if (streak > 0) 1 else 0
@@ -104,7 +112,7 @@ fun MainMenuScreen(
 
             if (streak > 0) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    StreakHeader(streak = streak, modifier = Modifier.staggeredEntrance(entrance, 0))
+                    StreakHeader(streak = streak, doneToday = doneToday, modifier = Modifier.staggeredEntrance(entrance, 0))
                 }
             }
 
@@ -126,6 +134,7 @@ fun MainMenuScreen(
                     poses = categoryPoses,
                     completed = completedCategoryIds.contains(category.id),
                     onClick = { onCategoryClick(category) },
+                    minutes = minutesFor(categoryPoses),
                     modifier = Modifier.staggeredEntrance(entrance, firstCategorySlot + i),
                 )
             }
@@ -163,6 +172,7 @@ fun MainMenuScreen(
                     items(poses, key = { it.id }) { pose ->
                         PoseCard(
                             pose = pose,
+                            onClick = { details = pose },
                             modifier = Modifier.width(150.dp),
                         )
                     }
@@ -183,6 +193,9 @@ fun MainMenuScreen(
 }
 
 private val MAX_CONTENT_WIDTH = 960.dp
+
+/** Whole minutes, rounded to the nearest and never zero, for a routine's label. */
+internal fun minutesFor(poses: List<Pose>): Int = ((poses.sumOf { it.baseTime } + 30) / 60).coerceAtLeast(1)
 
 // Two rows of stretch cards: square art plus a two-line name.
 private val STRETCH_GRID_HEIGHT = 452.dp

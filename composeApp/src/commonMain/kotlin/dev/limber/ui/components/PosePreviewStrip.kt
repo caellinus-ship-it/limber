@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,10 +38,14 @@ import dev.limber.data.Pose
 import dev.limber.ui.theme.Motion
 import dev.limber.ui.theme.Radius
 import dev.limber.ui.theme.Shapes
+import limber.composeapp.generated.resources.Res
+import limber.composeapp.generated.resources.go_to_stretch
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The routine at a glance: done stretches dimmed with a tick, the current one larger and ringed
- * in red, the rest waiting. Follows the current stretch as the session moves on.
+ * in red, the rest waiting. Follows the current stretch as the session moves on. With [onSelect],
+ * tapping a stretch goes straight to it.
  */
 @Composable
 fun PosePreviewStrip(
@@ -48,6 +53,7 @@ fun PosePreviewStrip(
     currentIndex: Int,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    onSelect: ((Int) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(currentIndex) {
@@ -63,13 +69,19 @@ fun PosePreviewStrip(
         contentPadding = contentPadding,
     ) {
         itemsIndexed(poses, key = { _, pose -> pose.id }) { index, pose ->
-            StripItem(pose = pose, done = index < currentIndex, active = index == currentIndex)
+            val label = stringResource(Res.string.go_to_stretch, pose.name)
+            val select = if (onSelect != null && index != currentIndex) {
+                Modifier.clip(Shapes.small).clickable(onClickLabel = label) { onSelect(index) }
+            } else {
+                Modifier
+            }
+            StripItem(pose = pose, done = index < currentIndex, active = index == currentIndex, modifier = select)
         }
     }
 }
 
 @Composable
-private fun StripItem(pose: Pose, done: Boolean, active: Boolean) {
+private fun StripItem(pose: Pose, done: Boolean, active: Boolean, modifier: Modifier = Modifier) {
     val size by animateDpAsState(
         if (active) ACTIVE_SIZE else IDLE_SIZE,
         spring(dampingRatio = 0.7f, stiffness = 400f),
@@ -86,7 +98,7 @@ private fun StripItem(pose: Pose, done: Boolean, active: Boolean) {
     )
     val ring = if (active) MaterialTheme.colorScheme.primary else Color.Transparent
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(size)
             .border(BorderStroke(2.dp, ring), Shapes.small),
     ) {

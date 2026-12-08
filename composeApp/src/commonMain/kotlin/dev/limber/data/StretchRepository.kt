@@ -1,6 +1,7 @@
 package dev.limber.data
 
 import dev.limber.core.stretch.Sides
+import dev.limber.core.stretch.StretchKind
 import dev.limber.core.stretch.StretchLibrary
 
 /**
@@ -19,6 +20,7 @@ class StretchRepository {
             description = s.cue,
             baseTime = if (twoSided) s.seconds * 2 else s.seconds,
             hasTwoSides = twoSided,
+            moving = s.kind == StretchKind.DYNAMIC,
         )
     }
 
@@ -51,4 +53,7 @@ class StretchRepository {
     fun poseById(id: Int): Pose? = poses.firstOrNull { it.id == id }
     fun categoryById(id: Int): SessionCategory? = categories.firstOrNull { it.id == id }
     fun posesForCategory(c: SessionCategory): List<Pose> = c.poses.mapNotNull { poseById(it) }
+
+    /** How long [c] takes start to finish, in seconds: every stretch, both sides. */
+    fun durationSeconds(c: SessionCategory): Int = posesForCategory(c).sumOf { it.baseTime }
 }
