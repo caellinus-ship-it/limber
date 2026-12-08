@@ -136,7 +136,14 @@ fun App(colorScheme: ColorScheme? = null) {
                     }
 
                     composable<MuscleMapRoute> {
-                        val state = mapState ?: return@composable
+                        val state = mapState
+                        if (state == null) {
+                            // Still building on first open: a spinner rather than a blank screen.
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+                            return@composable
+                        }
                         MuscleMapScreen(state = state, onBack = { navController.popBackStack() })
                     }
 
