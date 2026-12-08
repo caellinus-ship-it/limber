@@ -16,3 +16,12 @@ object Credits
 
 @Serializable
 object MuscleMapRoute
+
+@Serializable
+object Onboarding
+
+@Serializable
+object SettingsRoute
+
+@Serializable
+data class ProfileSectionRoute(val section: String)

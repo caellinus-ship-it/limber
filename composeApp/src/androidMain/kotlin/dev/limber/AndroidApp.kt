@@ -5,6 +5,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import dev.limber.storage.profileRepository
 import dev.limber.ui.theme.DarkColorScheme
 
 /**
@@ -19,5 +21,6 @@ fun AndroidApp(activity: ComponentActivity) {
         )
     }
 
-    App(colorScheme = DarkColorScheme)
+    val profileRepository = remember { profileRepository(activity) }
+    App(profileRepository = profileRepository, colorScheme = DarkColorScheme)
 }

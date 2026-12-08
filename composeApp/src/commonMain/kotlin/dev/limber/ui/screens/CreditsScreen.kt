@@ -126,7 +126,9 @@ internal fun creditSections(text: String): List<CreditSection> {
     paragraphs.forEach { paragraph ->
         val firstLine = paragraph.lineSequence().first()
         val isTitle = '\n' in paragraph &&
-            firstLine.length <= TITLE_MAX && firstLine.last() !in ".:!?)”\"" && '(' !in firstLine
+            firstLine.length <= TITLE_MAX &&
+            firstLine.last() !in ".:!?)”\"" &&
+            '(' !in firstLine
         if (isTitle) {
             flush()
             title = firstLine

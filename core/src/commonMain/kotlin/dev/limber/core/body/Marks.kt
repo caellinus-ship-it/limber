@@ -40,6 +40,12 @@ data class Marks(val byArea: Map<String, Mark> = emptyMap()) {
         return set(targets.map { it.id }, next)
     }
 
+    /**
+     * For marking injuries: a tap on an area that is already marked clears all
+     * [targets]; otherwise it sets [mark] on them.
+     */
+    fun toggle(targets: List<BodyArea>, tapped: BodyArea, mark: Mark): Marks = set(targets.map { it.id }, if (markOf(tapped.id) == null) mark else null)
+
     /** Sets [mark] on every area in [targets]; null clears them. */
     fun set(targets: List<String>, mark: Mark?): Marks {
         val updated = byArea.toMutableMap()
@@ -62,7 +68,7 @@ data class Marks(val byArea: Map<String, Mark> = emptyMap()) {
             val all = BodyAreas.inRegion(region, side)
             val first = markOf(areas.first().id)!!
             if (all.size > 1 && areas.size == all.size && areas.all { markOf(it.id) == first }) {
-                listOf(MarkRow(region.displayName + suffix(side), first, all.map { it.id }))
+                listOf(MarkRow(withSide(region.displayName, side), first, all.map { it.id }))
             } else {
                 areas.map { MarkRow(it.label, markOf(it.id)!!, listOf(it.id)) }
             }
@@ -73,11 +79,5 @@ data class Marks(val byArea: Map<String, Mark> = emptyMap()) {
         Side.LEFT -> 0
         Side.RIGHT -> 1
         Side.CENTER -> 2
-    }
-
-    private fun suffix(side: Side) = when (side) {
-        Side.LEFT -> " (left)"
-        Side.RIGHT -> " (right)"
-        Side.CENTER -> ""
     }
 }

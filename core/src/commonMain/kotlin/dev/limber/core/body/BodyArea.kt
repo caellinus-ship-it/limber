@@ -49,9 +49,18 @@ data class BodyArea(
     val artKeys: Set<String>,
 ) {
     val label: String
-        get() = when (side) {
-            Side.LEFT -> "$name (left)"
-            Side.RIGHT -> "$name (right)"
-            Side.CENTER -> name
-        }
+        get() = withSide(name, side)
+}
+
+/**
+ * [name] with the body side added: "Calf (left)". A name that already ends in
+ * brackets takes the side inside them, "Biceps (inner, left)", not a second pair.
+ */
+fun withSide(name: String, side: Side): String {
+    val word = when (side) {
+        Side.LEFT -> "left"
+        Side.RIGHT -> "right"
+        Side.CENTER -> return name
+    }
+    return if (name.endsWith(")")) "${name.dropLast(1)}, $word)" else "$name ($word)"
 }

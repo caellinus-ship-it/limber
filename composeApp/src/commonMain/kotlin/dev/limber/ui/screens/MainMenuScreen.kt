@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -58,6 +59,7 @@ import limber.composeapp.generated.resources.map_menu_subtitle
 import limber.composeapp.generated.resources.map_menu_title
 import limber.composeapp.generated.resources.section_all_poses
 import limber.composeapp.generated.resources.section_sessions
+import limber.composeapp.generated.resources.settings_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -69,6 +71,7 @@ fun MainMenuScreen(
     onCategoryClick: (SessionCategory) -> Unit,
     onCreditsClick: () -> Unit = {},
     onMuscleMapClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val posesById = poses.associateBy { it.id }
@@ -89,6 +92,16 @@ fun MainMenuScreen(
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onSettingsClick) {
+                        Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(Spacing.s))
+                        Text(stringResource(Res.string.settings_title))
+                    }
+                }
+            }
+
             if (streak > 0) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     StreakHeader(streak = streak, modifier = Modifier.staggeredEntrance(entrance, 0))
