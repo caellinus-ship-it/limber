@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +30,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.limber.audio.rememberAudioPlayer
 import dev.limber.core.map.MuscleArt
+import dev.limber.core.profile.Profile
+import dev.limber.core.profile.ProfileRepository
 import dev.limber.data.YogaRepository
 import dev.limber.map.MapScene
 import dev.limber.map.MuscleMapState
@@ -37,23 +40,34 @@ import dev.limber.navigation.Credits
 import dev.limber.navigation.Finish
 import dev.limber.navigation.MainMenu
 import dev.limber.navigation.MuscleMapRoute
+import dev.limber.navigation.Onboarding
 import dev.limber.navigation.Practice
+import dev.limber.navigation.ProfileSectionRoute
+import dev.limber.navigation.SettingsRoute
+import dev.limber.profile.OnboardingState
+import dev.limber.profile.ProfileDraft
+import dev.limber.profile.ProfileSection
 import dev.limber.session.SessionController
 import dev.limber.storage.UserStorage
+import dev.limber.storage.todayLocal
 import dev.limber.ui.screens.CreditsScreen
 import dev.limber.ui.screens.FinishScreen
 import dev.limber.ui.screens.MainMenuScreen
 import dev.limber.ui.screens.MuscleMapScreen
+import dev.limber.ui.screens.OnboardingScreen
 import dev.limber.ui.screens.PracticeScreen
+import dev.limber.ui.screens.ProfileSectionScreen
+import dev.limber.ui.screens.SettingsScreen
 import dev.limber.ui.theme.DarkColorScheme
 import dev.limber.ui.theme.LimberTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import limber.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 @Composable
-fun App(colorScheme: ColorScheme? = null) {
+fun App(profileRepository: ProfileRepository, colorScheme: ColorScheme? = null) {
     val resolvedScheme = colorScheme
         ?: DarkColorScheme
 
@@ -74,12 +88,25 @@ fun App(colorScheme: ColorScheme? = null) {
     var credits by remember { mutableStateOf("") }
     // Held here, not in the route, so marks survive leaving the map and coming back.
     var mapState by remember { mutableStateOf<MuscleMapState?>(null) }
+    // Null until setup was finished or skipped once: then the app opens on onboarding.
+    var profile by remember { mutableStateOf<Profile?>(null) }
+    val scope = rememberCoroutineScope()
+    val thisYear = remember { todayLocal().year }
+
+    fun saveProfile(updated: Profile, then: () -> Unit) {
+        scope.launch {
+            withContext(Dispatchers.Default) { profileRepository.save(updated) }
+            profile = updated
+            then()
+        }
+    }
 
     LaunchedEffect(Unit) {
         repository.loadAll()
         streak = storage.refreshStreakOnLaunch()
         completedIds = storage.completedCategoryIds()
         credits = Res.readBytes("files/credits.md").decodeToString()
+        profile = withContext(Dispatchers.Default) { profileRepository.load() }
         loaded = true
     }
 
@@ -119,8 +146,43 @@ fun App(colorScheme: ColorScheme? = null) {
 
                 AppNavHost(
                     navController = navController,
-                    startDestination = MainMenu,
+                    startDestination = startDestination(profile),
                 ) {
+                    composable<Onboarding> {
+                        val state = remember { OnboardingState(ProfileDraft(Profile()), thisYear) }
+                        val leave = {
+                            navController.navigate(MainMenu) { popUpTo(Onboarding) { inclusive = true } }
+                        }
+                        OnboardingScreen(
+                            state = state,
+                            scene = mapState?.scene,
+                            onFinish = { saveProfile(it, leave) },
+                            onSkip = { saveProfile(Profile(), leave) },
+                        )
+                    }
+
+                    composable<SettingsRoute> {
+                        SettingsScreen(
+                            profile = profile ?: Profile(),
+                            thisYear = thisYear,
+                            onBack = { navController.popBackStack() },
+                            onOpen = { navController.navigate(ProfileSectionRoute(it.name)) },
+                        )
+                    }
+
+                    composable<ProfileSectionRoute> { backStackEntry ->
+                        val route: ProfileSectionRoute = backStackEntry.toRoute()
+                        val section = ProfileSection.entries.firstOrNull { it.name == route.section } ?: return@composable
+                        ProfileSectionScreen(
+                            section = section,
+                            profile = profile ?: Profile(),
+                            scene = mapState?.scene,
+                            thisYear = thisYear,
+                            onSave = { saveProfile(it) { navController.popBackStack() } },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
                     composable<MainMenu> {
                         MainMenuScreen(
                             streak = streak,
@@ -133,6 +195,7 @@ fun App(colorScheme: ColorScheme? = null) {
                             },
                             onCreditsClick = { navController.navigate(Credits) },
                             onMuscleMapClick = { navController.navigate(MuscleMapRoute) },
+                            onSettingsClick = { navController.navigate(SettingsRoute) },
                         )
                     }
 
@@ -193,3 +256,6 @@ fun App(colorScheme: ColorScheme? = null) {
         }
     }
 }
+
+/** Where the app opens: setup until it was finished or skipped once, then the menu. */
+fun startDestination(profile: Profile?): Any = if (profile == null) Onboarding else MainMenu

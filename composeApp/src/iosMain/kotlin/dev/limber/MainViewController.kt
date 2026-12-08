@@ -1,5 +1,8 @@
 package dev.limber
 
 import androidx.compose.ui.window.ComposeUIViewController
+import dev.limber.storage.profileRepository
 
-fun MainViewController() = ComposeUIViewController { App() }
+private val profiles by lazy { profileRepository() }
+
+fun MainViewController() = ComposeUIViewController { App(profileRepository = profiles) }
