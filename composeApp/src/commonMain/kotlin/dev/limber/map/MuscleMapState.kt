@@ -17,8 +17,14 @@ import dev.limber.core.map.Viewport
  * What the muscle map screen remembers: where the user is looking and what they
  * marked. All rules live in core; this only routes screen events to them.
  * Marks are kept for the session; saving them is the morning check-in's job.
+ *
+ * With [toggleMark] set (marking injuries) a tap marks or unmarks instead of
+ * cycling tight → sore → pain; the zoom and left/right rules stay the same.
  */
-class MuscleMapState(val scene: MapScene) {
+class MuscleMapState(val scene: MapScene, toggleMark: Mark? = null) {
+
+    var toggleMark: Mark? by mutableStateOf(toggleMark)
+        private set
 
     var viewport: Viewport? by mutableStateOf(null)
         private set
@@ -49,7 +55,8 @@ class MuscleMapState(val scene: MapScene) {
     fun onTap(screen: Pt) {
         val vp = viewport ?: return
         val area = scene.hitTest(vp.toScene(screen)) ?: return
-        marks = marks.cycle(tapTargets(area, granularity), tapped = area)
+        val targets = tapTargets(area, granularity)
+        marks = toggleMark?.let { marks.toggle(targets, area, it) } ?: marks.cycle(targets, tapped = area)
     }
 
     fun onZoom(factor: Float, focus: Pt) {
@@ -85,6 +92,17 @@ class MuscleMapState(val scene: MapScene) {
 
     fun clearAll() {
         marks = Marks()
+    }
+
+    /** Toggle mode: marks exactly [areaIds], in the toggle color. */
+    fun load(areaIds: Set<String>) {
+        marks = Marks(areaIds.associateWith { toggleMark ?: Mark.TIGHT })
+    }
+
+    /** Toggle mode: switches the toggle color and repaints every marked area with it. */
+    fun recolor(mark: Mark) {
+        toggleMark = mark
+        marks = Marks(marks.byArea.mapValues { mark })
     }
 
     private companion object {
