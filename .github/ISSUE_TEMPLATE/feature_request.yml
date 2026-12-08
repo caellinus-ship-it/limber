@@ -1,0 +1,16 @@
+name: Idea or feature
+description: Suggest a stretch, a screen, or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: The problem it solves, or the stretch and what it helps with.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Who is it for?
+      description: e.g. runners, desk work, wrestlers, before bed.
